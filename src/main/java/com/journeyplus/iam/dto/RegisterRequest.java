@@ -14,7 +14,8 @@ import lombok.Setter;
 public class RegisterRequest {
 
     @NotBlank(message = "Username is required")
-    @Size(min = 3, max = 50, message = "Username must be between 3 and 50 characters")
+    @Size(min = 3, max = 20, message = "Username must be between 3 and 20 characters")
+    @Pattern(regexp = "^[A-Za-z]+$", message = "Username must contain only letters (no numbers or symbols)")
     private String username;
 
     @NotBlank(message = "Email is required")
@@ -31,13 +32,18 @@ public class RegisterRequest {
     private Role role;
 
     @NotBlank(message = "Name is required")
-    @Size(max = 100, message = "Name must not exceed 100 characters")
+    @Size(max = 20, message = "Name must not exceed 20 characters")
+    @Pattern(regexp = "^[A-Za-z ]+$", message = "Name must contain only letters (no numbers or symbols)")
     private String name;
 
     @NotBlank(message = "Phone is required")
-    @Pattern(regexp = "^\\+?[0-9\\-\\s()]{10,20}$", message = "Invalid phone format")
+    @Pattern(regexp = "^[0-9]{10}$", message = "Phone number must be exactly 10 digits")
     private String phone;
 
     @NotBlank(message = "Department ID is required")
     private String departmentId;
+
+    // Optional: grade chosen by the employee during registration.
+    // When provided (EMPLOYEE role), this grade is used instead of the default role mapping.
+    private String gradeId;
 }

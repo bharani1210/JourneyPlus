@@ -11,6 +11,7 @@ import com.journeyplus.trip.service.TripService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
@@ -101,6 +102,7 @@ public class AdvanceController {
     }
 
     @GetMapping("/api/advances/{id}")
+    @Transactional(readOnly = true)
     public ResponseEntity<AdvanceResponse> getAdvanceRequest(@PathVariable Long id, @AuthenticationPrincipal User user) {
         AdvanceRequest ar = advanceService.getAdvanceRequest(id);
         validateAdvanceViewAuthorization(ar, user);
@@ -113,6 +115,16 @@ public class AdvanceController {
             @PathVariable Long id,
             @AuthenticationPrincipal User manager) {
         AdvanceRequest saved = advanceService.approveAdvanceRequest(id, manager);
+        return ResponseEntity.ok(toAdvanceResponse(saved));
+    }
+
+    @PostMapping("/api/advances/{id}/reject")
+    @PreAuthorize("hasRole('APPROVING_MANAGER')")
+    public ResponseEntity<AdvanceResponse> rejectAdvanceRequest(
+            @PathVariable Long id,
+            @RequestParam(required = false) String comments,
+            @AuthenticationPrincipal User manager) {
+        AdvanceRequest saved = advanceService.rejectAdvanceRequest(id, comments, manager);
         return ResponseEntity.ok(toAdvanceResponse(saved));
     }
 
@@ -231,6 +243,7 @@ public class AdvanceController {
     }
 
     @GetMapping("/api/advances/{id}/summary")
+    @Transactional(readOnly = true)
     public ResponseEntity<AdvanceSummaryResponse> getAdvanceSummary(
             @PathVariable Long id,
             @AuthenticationPrincipal User user) {
@@ -286,6 +299,7 @@ public class AdvanceController {
         r.setCreatedDate(a.getCreatedDate());
         r.setUpdatedDate(a.getUpdatedDate());
         r.setDisbursementDate(a.getDisbursementDate());
+        r.setComments(a.getComments());
         return r;
     }
 

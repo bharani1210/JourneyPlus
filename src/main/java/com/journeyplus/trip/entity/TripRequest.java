@@ -64,9 +64,12 @@ public class TripRequest {
     @Column(columnDefinition = "TEXT")
     private String comments;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "approver_id")
     private User approver;
+
+    @Column(name = "passport_document_id")
+    private Long passportDocumentId;
 
     @Column(name = "created_date", updatable = false)
     private LocalDateTime createdDate = LocalDateTime.now();
@@ -147,5 +150,13 @@ public class TripRequest {
     @Deprecated
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedDate = updatedAt;
+    }
+
+    public Long getPassportDocumentId() {
+        return passportDocumentId;
+    }
+
+    public void setPassportDocumentId(Long passportDocumentId) {
+        this.passportDocumentId = passportDocumentId;
     }
 }

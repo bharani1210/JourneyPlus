@@ -1,10 +1,13 @@
 package com.journeyplus.trip.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +15,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.journeyplus.config.AuditAction;
 import com.journeyplus.event.StatusChangeEvent;
 import com.journeyplus.iam.entity.User;
+import com.journeyplus.policy.entity.CityTier;
+import com.journeyplus.policy.entity.PolicyStatus;
+import com.journeyplus.policy.entity.TravelPolicy;
+import com.journeyplus.policy.entity.TravelType;
 import com.journeyplus.trip.dto.VisaRequest;
 import com.journeyplus.trip.dto.VisaStatus;
 import com.journeyplus.trip.entity.ItineraryLeg;
@@ -23,9 +30,8 @@ import com.journeyplus.trip.repository.TripRequestRepository;
 import com.journeyplus.trip.repository.VisaRequirementRepository;
 
 @Service
+@Slf4j
 public class TripService {
-
-    private static final Logger log = LoggerFactory.getLogger(TripService.class);
 
     private final TripRequestRepository tripRequestRepository;
     private final ItineraryLegRepository itineraryLegRepository;
@@ -277,18 +283,6 @@ public class TripService {
     // ITINERARY LEG CRUD
     // ==========================================
 
-    public String getExistingBookingReference(Long tripId) {
-        List<ItineraryLeg> legs = itineraryLegRepository.findByTripRequest_Id(tripId);
-        if (legs == null) return null;
-        for (ItineraryLeg leg : legs) {
-            String ref = leg.getBookingRef();
-            if (ref != null && !ref.trim().isEmpty()) {
-                return ref.trim();
-            }
-        }
-        return null;
-    }
-
     @Transactional
     public ItineraryLeg addItineraryLeg(Long tripId, ItineraryLeg leg) {
         TripRequest trip = getTripRequest(tripId);
@@ -296,19 +290,6 @@ public class TripService {
             throw new IllegalStateException("Itinerary details can only be managed for APPROVED trips");
         }
         validateItineraryLegBusinessRules(leg);
-
-        // Enforce booking reference consistency
-        String existingRef = getExistingBookingReference(tripId);
-        if (existingRef != null) {
-            String incomingRef = leg.getBookingRef();
-            if (incomingRef != null && !incomingRef.trim().isEmpty()) {
-                if (!existingRef.equalsIgnoreCase(incomingRef.trim())) {
-                    throw new IllegalArgumentException("Booking reference must be the same as the existing booking reference: " + existingRef);
-                }
-            } else {
-                leg.setBookingRef(existingRef);
-            }
-        }
 
         leg.setTripRequest(trip);
         ItineraryLeg savedLeg = itineraryLegRepository.save(leg);
@@ -337,20 +318,6 @@ public class TripService {
             throw new IllegalStateException("Itinerary details can only be managed for APPROVED trips");
         }
         validateItineraryLegBusinessRules(updatedData);
-
-        // Enforce booking reference consistency
-        Long tripId = existing.getTripRequest().getId();
-        String existingRef = getExistingBookingReference(tripId);
-        if (existingRef != null) {
-            String incomingRef = updatedData.getBookingRef();
-            if (incomingRef != null && !incomingRef.trim().isEmpty()) {
-                if (!existingRef.equalsIgnoreCase(incomingRef.trim())) {
-                    throw new IllegalArgumentException("Booking reference must be the same as the existing booking reference: " + existingRef);
-                }
-            } else {
-                updatedData.setBookingRef(existingRef);
-            }
-        }
 
         existing.setOrigin(updatedData.getOrigin());
         existing.setDestination(updatedData.getDestination());
@@ -455,8 +422,8 @@ public class TripService {
         if (existing.getTripRequest() != null && existing.getTripRequest().getEmployee() != null) {
             eventPublisher.publishEvent(new StatusChangeEvent(
                     existing.getTripRequest().getEmployee().getId(),
-                    "Visa Requirement Updated",
-                    "A visa requirement for " + existing.getCountry() + " has been updated on your trip.",
+                    "Visa Status: " + existing.getStatus(),
+                    "Visa status for " + existing.getCountry() + " has been updated to " + existing.getStatus() + ".",
                     null,
                     "Travel Desk",
                     com.journeyplus.notification.entity.NotificationCategory.TripRequest
@@ -493,8 +460,8 @@ public class TripService {
         if (existing.getTripRequest() != null && existing.getTripRequest().getEmployee() != null) {
             eventPublisher.publishEvent(new StatusChangeEvent(
                     existing.getTripRequest().getEmployee().getId(),
-                    "Visa Requirement Updated",
-                    "A visa requirement for " + existing.getCountry() + " has been updated on your trip.",
+                    "Visa Status: " + existing.getStatus(),
+                    "Visa status for " + existing.getCountry() + " has been updated to " + existing.getStatus() + ".",
                     null,
                     "Travel Desk",
                     com.journeyplus.notification.entity.NotificationCategory.TripRequest
@@ -533,24 +500,24 @@ public class TripService {
         if (trip.getEmployee() != null && trip.getEmployee().getGrade() != null) {
             String gradeId = trip.getEmployee().getGrade().getId();
             String tType = trip.getTravelType();
-            com.journeyplus.policy.entity.TravelType travelType = com.journeyplus.policy.entity.TravelType.DOMESTIC;
+            TravelType travelType = TravelType.DOMESTIC;
             if (tType != null && ("INTERNATIONAL".equalsIgnoreCase(tType) || "INTL".equalsIgnoreCase(tType))) {
-                travelType = com.journeyplus.policy.entity.TravelType.INTERNATIONAL;
+                travelType = TravelType.INTERNATIONAL;
             }
-            java.time.LocalDateTime tripDateTime = trip.getDepartureDate().atStartOfDay();
-            List<com.journeyplus.policy.entity.TravelPolicy> policies = travelPolicyRepository.findListByGrade_IdAndTravelTypeAndStatus(gradeId, travelType, com.journeyplus.policy.entity.PolicyStatus.ACTIVE)
+            LocalDateTime tripDateTime = trip.getDepartureDate().atStartOfDay();
+            List<TravelPolicy> policies = travelPolicyRepository.findListByGrade_IdAndTravelTypeAndStatus(gradeId, travelType, PolicyStatus.ACTIVE)
                     .stream()
                     .filter(p -> p.getEffectiveDate() != null && !p.getEffectiveDate().isAfter(tripDateTime))
-                    .sorted(java.util.Comparator.comparing(com.journeyplus.policy.entity.TravelPolicy::getEffectiveDate).reversed())
+                    .sorted(Comparator.comparing(TravelPolicy::getEffectiveDate).reversed())
                     .toList();
             if (!policies.isEmpty()) {
-                com.journeyplus.policy.entity.TravelPolicy policy = policies.get(0);
-                long days = java.time.temporal.ChronoUnit.DAYS.between(trip.getDepartureDate(), trip.getReturnDate());
+                TravelPolicy policy = policies.get(0);
+                long days = ChronoUnit.DAYS.between(trip.getDepartureDate(), trip.getReturnDate());
                 if (days <= 0) days = 1;
                 BigDecimal perDiem = policy.getPerDiemRate();
                 BigDecimal maxAllowed = perDiem.multiply(BigDecimal.valueOf(days));
 
-                java.util.Optional<com.journeyplus.policy.entity.CityTier> tierOpt = cityTierRepository.findByCityNameIgnoreCase(trip.getDestination());
+                Optional<CityTier> tierOpt = cityTierRepository.findByCityNameIgnoreCase(trip.getDestination());
                 if (tierOpt.isPresent()) {
                     BigDecimal tierPerDiem = tierOpt.get().getPerDiemRate();
                     if (tierPerDiem != null && tierPerDiem.compareTo(BigDecimal.ZERO) > 0) {
@@ -558,8 +525,13 @@ public class TripService {
                     }
                 }
 
-                if (trip.getEstimatedCost().compareTo(maxAllowed.multiply(new BigDecimal("3.0"))) > 0) {
-                    throw new IllegalArgumentException("Estimated cost exceeds the maximum allowable policy budget limit of " + maxAllowed.multiply(new BigDecimal("3.0")) + " USD for this trip duration and destination");
+                BigDecimal budgetLimit = policy.getMaxAmountPerTrip();
+                if (budgetLimit == null || budgetLimit.compareTo(BigDecimal.ZERO) <= 0) {
+                    budgetLimit = maxAllowed.multiply(new BigDecimal("3.0"));
+                }
+
+                if (trip.getEstimatedCost().compareTo(budgetLimit) > 0) {
+                    throw new IllegalArgumentException("Estimated cost exceeds the maximum allowable policy budget limit of " + budgetLimit + " USD for this trip duration and destination");
                 }
             }
         }
@@ -593,32 +565,22 @@ public class TripService {
 
     private void validateVisaStatusTransition(VisaStatus oldStatus, VisaStatus newStatus) {
         if (oldStatus == newStatus) return;
-        switch (oldStatus) {
-            case PENDING:
-                // Can transition to any other status
-                break;
-            case APPLIED:
-                if (newStatus != VisaStatus.GRANTED && newStatus != VisaStatus.REJECTED && newStatus != VisaStatus.PENDING) {
-                    throw new IllegalStateException("From APPLIED, status can only transition to GRANTED, REJECTED, or PENDING");
-                }
-                break;
-            case GRANTED:
-                if (newStatus != VisaStatus.NOT_REQUIRED) {
-                    throw new IllegalStateException("Cannot transition out of GRANTED except to NOT_REQUIRED");
-                }
-                break;
-            case REJECTED:
-                if (newStatus != VisaStatus.PENDING && newStatus != VisaStatus.APPLIED) {
-                    throw new IllegalStateException("From REJECTED, status can only transition to PENDING or APPLIED");
-                }
-                break;
-            case NOT_REQUIRED:
-                if (newStatus != VisaStatus.PENDING) {
-                    throw new IllegalStateException("From NOT_REQUIRED, status can only transition to PENDING");
-                }
-                break;
-            default:
-                throw new IllegalStateException("Invalid visa status transition");
+
+        // If it was already GRANTED, REJECTED, or NOT_REQUIRED, it is finalized and cannot be changed anymore!
+        if (oldStatus == VisaStatus.GRANTED || oldStatus == VisaStatus.REJECTED || oldStatus == VisaStatus.NOT_REQUIRED) {
+            throw new IllegalStateException("Visa status is already finalized (" + oldStatus + ") and cannot be changed");
+        }
+
+        // If it is APPLIED, it can transition to PENDING, GRANTED, or REJECTED
+        if (oldStatus == VisaStatus.APPLIED) {
+            if (newStatus != VisaStatus.PENDING && newStatus != VisaStatus.GRANTED && newStatus != VisaStatus.REJECTED) {
+                throw new IllegalStateException("From APPLIED, status can only transition to PENDING, GRANTED, or REJECTED");
+            }
+        }
+
+        // If it is PENDING, it can transition to APPLIED, GRANTED, REJECTED, or NOT_REQUIRED
+        if (oldStatus == VisaStatus.PENDING) {
+            // PENDING can transition to any other status
         }
     }
 }

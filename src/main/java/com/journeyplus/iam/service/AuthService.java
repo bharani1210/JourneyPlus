@@ -1,7 +1,6 @@
 package com.journeyplus.iam.service;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -26,9 +25,8 @@ import com.journeyplus.notification.entity.NotificationCategory;
 import com.journeyplus.notification.repository.NotificationRepository;
 
 @Service
+@Slf4j
 public class AuthService {
-
-    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 
     private final UserRepository userRepository;
     private final GradeRepository gradeRepository;
@@ -70,12 +68,29 @@ public class AuthService {
             log.warn("Registration failed: Email '{}' already exists", request.getEmail());
             throw new IllegalArgumentException("Email already exists");
         }
+        if (userRepository.existsByPhone(request.getPhone().trim())) {
+            log.warn("Registration failed: Phone '{}' already exists", request.getPhone());
+            throw new IllegalArgumentException("Phone number already exists");
+        }
 
-        // Bug #1: Grade is auto-assigned from the predefined role -> grade mapping and enforced
-        // server-side. Any grade supplied by the client is ignored so the relationship cannot be tampered with.
-        String mappedGradeId = request.getRole().getDefaultGradeId();
+        // Grade assignment:
+        //  - For EMPLOYEE: use the gradeId selected by the user during registration (if provided and valid).
+        //    If no gradeId supplied, fall back to the default role->grade mapping.
+        //  - For all other roles: always use the role-based default (server-enforced).
+        String mappedGradeId;
+        if (request.getRole() == Role.EMPLOYEE
+                && request.getGradeId() != null
+                && !request.getGradeId().isBlank()) {
+            mappedGradeId = request.getGradeId().trim();
+            log.info("Employee '{}' selected grade '{}' during registration", request.getUsername(), mappedGradeId);
+        } else {
+            mappedGradeId = request.getRole().getDefaultGradeId();
+        }
         Grade grade = gradeRepository.findById(mappedGradeId)
-                .orElseThrow(() -> new IllegalArgumentException("Configured grade '" + mappedGradeId + "' for role " + request.getRole() + " does not exist"));
+                .orElseThrow(() -> new IllegalArgumentException("Grade '" + mappedGradeId + "' not found. Please choose a valid grade."));
+        if (!"Active".equalsIgnoreCase(grade.getStatus())) {
+            throw new IllegalArgumentException("Selected grade '" + grade.getGradeName() + "' is not active. Please choose an active grade.");
+        }
 
         // Create User entity
         User user = new User(
@@ -90,31 +105,20 @@ public class AuthService {
                 grade
         );
 
-        // Auto-approve EMPLOYEE registrations; other roles remain pending for admin approval
-        if (request.getRole() == Role.EMPLOYEE) {
-            user.setActive(true);
-            user.setApprovalStatus("APPROVED");
-            log.info("User '{}' auto-approved (Role: EMPLOYEE)", request.getUsername());
-        } else {
-            user.setActive(false);
-            user.setApprovalStatus("PENDING");
-            log.info("User '{}' registered as inactive, pending admin approval (Role: {})", request.getUsername(), request.getRole());
-        }
+        // ALL registrations require admin approval before the account is active.
+        // No role is auto-approved — employees must also be admitted by an admin.
+        user.setActive(false);
+        user.setApprovalStatus("PENDING");
+        log.info("User '{}' registered as inactive, pending admin approval (Role: {})", request.getUsername(), request.getRole());
 
         User savedUser = userRepository.save(user);
         log.info("User '{}' successfully registered with ID: {}", savedUser.getUsername(), savedUser.getId());
 
-        // Bug #3: notify administrators when a non-employee registration needs approval.
-        if (request.getRole() != Role.EMPLOYEE) {
-            notifyAdminsOfPendingApproval(savedUser);
-        }
+        // Notify all administrators of the new pending registration.
+        notifyAdminsOfPendingApproval(savedUser);
         return savedUser;
     }
 
-    /**
-     * Bug #3: creates a single in-app notification per administrator for a newly registered
-     * user awaiting approval. Exactly one notification is created per admin, so no duplicates.
-     */
     private void notifyAdminsOfPendingApproval(User pendingUser) {
         try {
             List<User> admins = userRepository.findByRole(Role.ADMIN);
@@ -145,7 +149,7 @@ public class AuthService {
             authenticationManager.authenticate(upa);
 
         } catch (org.springframework.security.authentication.DisabledException de) {
-            // Bug #2: distinguish pending vs rejected vs deactivated so the user sees a meaningful message.
+            // distinguish pending vs rejected vs deactivated so the user sees a meaningful message.
             String approvalStatus = userRepository.findByUsername(request.getUsername())
                     .map(User::getApprovalStatus)
                     .orElse("PENDING");

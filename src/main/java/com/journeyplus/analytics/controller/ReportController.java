@@ -11,7 +11,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/reports")
-@PreAuthorize("hasAnyRole('FINANCE', 'COMPLIANCE', 'ADMIN')")
+@PreAuthorize("hasAnyRole('FINANCE', 'COMPLIANCE')")
 public class ReportController {
 
     private final ReportService reportService;
@@ -40,6 +40,11 @@ public class ReportController {
     @GetMapping("/top-travellers")
     public ResponseEntity<List<com.journeyplus.analytics.dto.TopTravellerResponse>> getTopTravellers() {
         return ResponseEntity.ok(reportService.getTopTravellers());
+    }
+
+    @GetMapping("/dashboard-stats")
+    public ResponseEntity<com.journeyplus.analytics.dto.DashboardStatsResponse> getDashboardStats() {
+        return ResponseEntity.ok(reportService.getDashboardStats());
     }
 
     @GetMapping

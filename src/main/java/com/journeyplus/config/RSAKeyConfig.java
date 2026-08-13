@@ -16,10 +16,10 @@ import java.util.Base64;
 @Configuration
 public class RSAKeyConfig {
 
-    @Value("${app.rsa.private-key-path}")
+    @Value("${app.rsa.private-key-path:classpath:keys/private.pem}")
     private Resource privateKeyResource;
 
-    @Value("${app.rsa.public-key-path}")
+    @Value("${app.rsa.public-key-path:classpath:keys/public.pem}")
     private Resource publicKeyResource;
 
     @Bean

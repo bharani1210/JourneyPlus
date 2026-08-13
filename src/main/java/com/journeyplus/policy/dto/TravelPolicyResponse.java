@@ -13,6 +13,7 @@ public class TravelPolicyResponse {
     private String policyName;
     private String description;
     private String gradeId;
+    private String gradeName;
     private String travelType;
     private String flightClass;
     private String hotelCategory;
@@ -32,6 +33,7 @@ public class TravelPolicyResponse {
         this.policyName = policy.getPolicyName();
         this.description = policy.getDescription();
         this.gradeId = policy.getGrade() != null ? policy.getGrade().getId() : null;
+        this.gradeName = policy.getGrade() != null ? policy.getGrade().getGradeName() : null;
         this.travelType = policy.getTravelType().name();
         this.flightClass = policy.getFlightClass().name();
         this.hotelCategory = policy.getHotelCategory().name();

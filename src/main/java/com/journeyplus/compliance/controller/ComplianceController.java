@@ -54,6 +54,12 @@ public class ComplianceController {
         return ResponseEntity.ok(policyExceptionRepository.findByApprovalStatus(status));
     }
 
+    @GetMapping("/audits")
+    @PreAuthorize("hasAnyRole('COMPLIANCE','FINANCE','ADMIN')")
+    public ResponseEntity<List<ComplianceAudit>> listAudits() {
+        return ResponseEntity.ok(complianceAuditRepository.findAll());
+    }
+
     @PostMapping("/exceptions/{id}/resolve")
     @PreAuthorize("hasAnyRole('COMPLIANCE','APPROVING_MANAGER')")
     @AuditAction(module = "COMPLIANCE", action = "RESOLVE_EXCEPTION")

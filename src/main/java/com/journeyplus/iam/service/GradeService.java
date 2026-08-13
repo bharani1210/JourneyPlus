@@ -1,20 +1,18 @@
 package com.journeyplus.iam.service;
 
+import lombok.extern.slf4j.Slf4j;
 import com.journeyplus.config.AuditAction;
 import com.journeyplus.iam.dto.GradeRequest;
 import com.journeyplus.iam.entity.Grade;
 import com.journeyplus.iam.repository.GradeRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Slf4j
 public class GradeService {
-
-    private static final Logger log = LoggerFactory.getLogger(GradeService.class);
 
     private final GradeRepository gradeRepository;
 

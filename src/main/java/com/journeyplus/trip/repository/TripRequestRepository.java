@@ -3,6 +3,8 @@ package com.journeyplus.trip.repository;
 import com.journeyplus.trip.entity.TripRequest;
 import com.journeyplus.trip.entity.TripStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -12,7 +14,17 @@ public interface TripRequestRepository extends JpaRepository<TripRequest, Long> 
     List<TripRequest> findByEmployee_Id(Long employeeId);
     List<TripRequest> findByApprover_Id(Long approverId);
 
-    List<TripRequest> findByEmployee_IdAndStatusAndTravelTypeIgnoreCaseAndDestinationContainingIgnoreCase(Long employeeId, TripStatus status, String travelType, String destination);
+    @Query("SELECT t FROM TripRequest t WHERE " +
+           "(:employeeId IS NULL OR t.employee.id = :employeeId) AND " +
+           "(:status IS NULL OR t.status = :status) AND " +
+           "(:travelType IS NULL OR TRIM(:travelType) = '' OR LOWER(t.travelType) = LOWER(:travelType)) AND " +
+           "(:destination IS NULL OR TRIM(:destination) = '' OR LOWER(t.destination) LIKE LOWER(CONCAT('%', :destination, '%')))")
+    List<TripRequest> filterAllTrips(
+        @Param("employeeId") Long employeeId,
+        @Param("status") TripStatus status,
+        @Param("travelType") String travelType,
+        @Param("destination") String destination
+    );
 
     default List<TripRequest> filterTrips(
         Long employeeId,
@@ -20,11 +32,6 @@ public interface TripRequestRepository extends JpaRepository<TripRequest, Long> 
         String travelType,
         String destination
     ) {
-        return findByEmployee_IdAndStatusAndTravelTypeIgnoreCaseAndDestinationContainingIgnoreCase(employeeId, status, travelType, destination);
+        return filterAllTrips(employeeId, status, travelType, destination);
     }
 }
-
-
-
-
-

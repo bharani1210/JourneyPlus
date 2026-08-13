@@ -19,14 +19,17 @@ public class ComplianceAudit {
  
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "expense_line_id", nullable = true)
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"expenseClaim", "hibernateLazyInitializer", "handler"})
     private ExpenseLine expenseLine;
  
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "claim_id")
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"expenseLines", "reimbursement", "hibernateLazyInitializer", "handler"})
     private com.journeyplus.expense.entity.ExpenseClaim claim;
  
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "auditor_id")
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"password", "roles", "hibernateLazyInitializer", "handler"})
     private User auditor;
  
     @Column(name = "audit_date")

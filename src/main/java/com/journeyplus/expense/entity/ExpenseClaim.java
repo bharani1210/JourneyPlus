@@ -82,6 +82,9 @@ public class ExpenseClaim {
     @Column(name = "finance_comments", columnDefinition = "TEXT")
     private String financeComments;
 
+    @Column(name = "flagged_reason", columnDefinition = "TEXT")
+    private String flaggedReason;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "approver_id")
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})

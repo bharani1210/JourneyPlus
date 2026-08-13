@@ -37,4 +37,10 @@ public class DocumentService {
     public Document findById(Long id) {
         return documentRepository.findById(id).orElse(null);
     }
+
+    public Document findByPath(String path) {
+        if (path == null) return null;
+        return documentRepository.findByPath(path).orElse(null);
+    }
+
 }

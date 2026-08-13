@@ -1,5 +1,7 @@
+com\journeyplus\common\exception\AdvanceException.class
 com\journeyplus\document\service\DocumentService.class
 com\journeyplus\policy\entity\PolicyStatus.class
+com\journeyplus\common\exception\ComplianceException.class
 com\journeyplus\policy\entity\TravelType.class
 com\journeyplus\common\EncryptedBigDecimalConverter.class
 com\journeyplus\trip\dto\TripSummaryResponse.class
@@ -13,6 +15,8 @@ com\journeyplus\expense\dto\ExpenseClaimRequest.class
 com\journeyplus\advance\dto\AdvanceResponse.class
 com\journeyplus\policy\controller\CityTierController.class
 com\journeyplus\advance\dto\AdvanceSummaryResponse.class
+com\journeyplus\common\exception\ExpenseException.class
+com\journeyplus\common\exception\AnalyticsException.class
 com\journeyplus\expense\entity\ExpenseClaim.class
 com\journeyplus\policy\entity\HotelCategory.class
 com\journeyplus\document\entity\Document.class
@@ -27,6 +31,7 @@ com\journeyplus\config\RSAKeyConfig.class
 com\journeyplus\iam\service\GradeService.class
 com\journeyplus\expense\repository\ExpenseLineRepository.class
 com\journeyplus\trip\dto\TripResponse.class
+com\journeyplus\common\exception\NotificationException.class
 com\journeyplus\config\SecurityConfig.class
 com\journeyplus\iam\dto\WhoAmIResponse.class
 com\journeyplus\iam\controller\AdminUserApprovalController.class
@@ -39,6 +44,7 @@ com\journeyplus\policy\dto\CityCostDetailsResponse.class
 com\journeyplus\trip\dto\ItineraryLegResponse.class
 com\journeyplus\policy\repository\CityTierRepository.class
 com\journeyplus\trip\repository\VisaRequirementRepository.class
+com\journeyplus\audit\service\AuditService.class
 com\journeyplus\trip\entity\VisaRequirement.class
 com\journeyplus\policy\dto\TravelAllowanceCalculationResponse.class
 com\journeyplus\policy\entity\CityTier.class
@@ -55,6 +61,8 @@ com\journeyplus\analytics\controller\ReportController.class
 com\journeyplus\audit\repository\AuditLogRepository.class
 com\journeyplus\trip\entity\TripRequest.class
 com\journeyplus\advance\entity\AdvanceSettlement.class
+com\journeyplus\common\exception\TripException.class
+com\journeyplus\analytics\dto\DashboardStatsResponse.class
 com\journeyplus\iam\dto\GradeRequest.class
 com\journeyplus\trip\entity\ItineraryStatus.class
 com\journeyplus\iam\dto\RefreshRequest.class
@@ -72,6 +80,7 @@ com\journeyplus\compliance\entity\PolicyException.class
 com\journeyplus\advance\dto\AdvanceRequestInput.class
 com\journeyplus\JourneyPlusApplication.class
 com\journeyplus\audit\entity\AuditLog.class
+com\journeyplus\common\exception\DocumentException.class
 com\journeyplus\trip\entity\LegType.class
 com\journeyplus\advance\entity\AdvanceStatus.class
 com\journeyplus\common\CryptoUtils.class
@@ -86,10 +95,10 @@ com\journeyplus\expense\repository\ExpenseClaimRepository.class
 com\journeyplus\trip\dto\TripCreationPayload.class
 com\journeyplus\iam\entity\User.class
 com\journeyplus\trip\controller\ItineraryController.class
-com\journeyplus\trip\service\TripService$1.class
 com\journeyplus\iam\controller\AdminRoleController.class
 com\journeyplus\advance\repository\AdvanceRequestRepository.class
 com\journeyplus\compliance\repository\PolicyExceptionRepository.class
+com\journeyplus\common\exception\PolicyException.class
 com\journeyplus\iam\entity\Role.class
 com\journeyplus\config\AuditAspect.class
 com\journeyplus\policy\dto\TravelPolicyResponse.class
@@ -107,11 +116,11 @@ com\journeyplus\policy\entity\CityTierType.class
 com\journeyplus\trip\dto\ItineraryLegInput.class
 com\journeyplus\document\storage\LocalStorageService.class
 com\journeyplus\trip\service\TripService.class
-com\journeyplus\common\KeyGenerator.class
 com\journeyplus\iam\service\UserService.class
 com\journeyplus\policy\entity\TravelPolicy.class
 com\journeyplus\trip\dto\SimpleUserDTO.class
 com\journeyplus\document\storage\StorageService.class
+com\journeyplus\common\exception\IamException.class
 com\journeyplus\iam\dto\AuthResponse.class
 com\journeyplus\compliance\entity\AuditOutcome.class
 com\journeyplus\expense\entity\Reimbursement.class
@@ -126,6 +135,7 @@ com\journeyplus\iam\entity\Grade.class
 com\journeyplus\event\StatusChangeEventListener.class
 com\journeyplus\compliance\repository\ComplianceAuditRepository.class
 com\journeyplus\config\JwtTokenProvider.class
+com\journeyplus\common\exception\AuditException.class
 com\journeyplus\iam\dto\UserResponse.class
 com\journeyplus\iam\dto\DelegateRequest.class
 com\journeyplus\compliance\service\PolicyComplianceEngine.class

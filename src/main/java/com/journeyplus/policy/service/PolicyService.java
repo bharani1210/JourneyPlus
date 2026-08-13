@@ -1,7 +1,6 @@
 package com.journeyplus.policy.service;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import com.journeyplus.config.AuditAction;
 import com.journeyplus.iam.entity.Grade;
 import com.journeyplus.iam.entity.Role;
@@ -20,9 +19,8 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Slf4j
 public class PolicyService {
-
-    private static final Logger log = LoggerFactory.getLogger(PolicyService.class);
 
     private final TravelPolicyRepository travelPolicyRepository;
     private final CityTierRepository cityTierRepository;
@@ -57,9 +55,11 @@ public class PolicyService {
                 .orElseThrow(() -> new IllegalArgumentException("Grade not found with ID: " + request.getGradeId()));
 
         // Enforce ONE ACTIVE policy rule:
-        // Find existing ACTIVE policy for the same Grade + TravelType, mark it as SUPERSEDED.
+        // Find existing ACTIVE policy for the same Grade + TravelType, mark it as
+        // SUPERSEDED.
         if (request.getStatus() == PolicyStatus.ACTIVE) {
-            travelPolicyRepository.findByGrade_IdAndTravelTypeAndStatus(grade.getId(), request.getTravelType(), PolicyStatus.ACTIVE)
+            travelPolicyRepository
+                    .findByGrade_IdAndTravelTypeAndStatus(grade.getId(), request.getTravelType(), PolicyStatus.ACTIVE)
                     .ifPresent(existing -> {
                         log.info("Superseding existing active policy ID: {} for grade {} and travel type {}",
                                 existing.getId(), grade.getId(), request.getTravelType());
@@ -79,8 +79,7 @@ public class PolicyService {
                 request.getLocalConveyanceLimit(),
                 LocalDateTime.now(),
                 request.getStatus(),
-                createdBy
-        );
+                createdBy);
 
         if (request.getMaxAmountPerTrip() != null) {
             policy.setMaxAmountPerTrip(request.getMaxAmountPerTrip());
@@ -111,7 +110,8 @@ public class PolicyService {
                 .orElseThrow(() -> new IllegalArgumentException("Grade not found with ID: " + request.getGradeId()));
 
         // Auditable Versioning Pattern:
-        // If the policy being updated is ACTIVE, mark it as SUPERSEDED, and create a brand new ACTIVE version.
+        // If the policy being updated is ACTIVE, mark it as SUPERSEDED, and create a
+        // brand new ACTIVE version.
         if (existingPolicy.getStatus() == PolicyStatus.ACTIVE) {
             log.info("Policy ID: {} is active. Superseding and creating a new version.", id);
             existingPolicy.setStatus(PolicyStatus.SUPERSEDED);
@@ -129,8 +129,7 @@ public class PolicyService {
                     request.getLocalConveyanceLimit(),
                     LocalDateTime.now(),
                     PolicyStatus.ACTIVE,
-                    existingPolicy.getCreatedBy()
-            );
+                    existingPolicy.getCreatedBy());
 
             if (request.getMaxAmountPerTrip() != null) {
                 newPolicy.setMaxAmountPerTrip(request.getMaxAmountPerTrip());
@@ -174,6 +173,31 @@ public class PolicyService {
         return new TravelPolicyResponse(saved);
     }
 
+    @Transactional
+    @AuditAction(module = "POLICY", action = "ACTIVATE_POLICY")
+    public TravelPolicyResponse activatePolicy(Long id) {
+        log.info("Activating travel policy with ID: {}", id);
+        TravelPolicy policy = travelPolicyRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Travel policy not found with ID: " + id));
+
+        if (policy.getGrade() != null) {
+            travelPolicyRepository
+                    .findByGrade_IdAndTravelTypeAndStatus(policy.getGrade().getId(), policy.getTravelType(), PolicyStatus.ACTIVE)
+                    .ifPresent(existing -> {
+                        if (!existing.getId().equals(id)) {
+                            log.info("Superseding existing active policy ID: {} for grade {} and travel type {}",
+                                    existing.getId(), policy.getGrade().getId(), policy.getTravelType());
+                            existing.setStatus(PolicyStatus.SUPERSEDED);
+                            travelPolicyRepository.save(existing);
+                        }
+                    });
+        }
+
+        policy.setStatus(PolicyStatus.ACTIVE);
+        TravelPolicy saved = travelPolicyRepository.save(policy);
+        return new TravelPolicyResponse(saved);
+    }
+
     public TravelPolicyResponse getPolicyById(Long id) {
         TravelPolicy policy = travelPolicyRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Travel policy not found with ID: " + id));
@@ -192,17 +216,21 @@ public class PolicyService {
 
     public TravelPolicyResponse getEffectivePolicy(String gradeId, TravelType travelType) {
         log.info("Finding effective active policy for grade: {}, travelType: {}", gradeId, travelType);
-        TravelPolicy policy = travelPolicyRepository.findByGrade_IdAndTravelTypeAndStatus(gradeId, travelType, PolicyStatus.ACTIVE)
-                .orElseThrow(() -> new IllegalArgumentException("No effective active policy found for grade " + gradeId + " and travel type " + travelType));
+        TravelPolicy policy = travelPolicyRepository
+                .findByGrade_IdAndTravelTypeAndStatus(gradeId, travelType, PolicyStatus.ACTIVE)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No effective active policy found for grade " + gradeId + " and travel type " + travelType));
         return new TravelPolicyResponse(policy);
     }
 
     public TravelPolicyResponse getEffectivePolicy(String gradeId, TravelType travelType, LocalDateTime tripDate) {
-        log.info("Finding effective active policy for grade: {}, travelType: {}, date: {}", gradeId, travelType, tripDate);
+        log.info("Finding effective active policy for grade: {}, travelType: {}, date: {}", gradeId, travelType,
+                tripDate);
         if (tripDate == null) {
             return getEffectivePolicy(gradeId, travelType);
         }
-        List<TravelPolicy> policies = travelPolicyRepository.findListByGrade_IdAndTravelTypeAndStatus(gradeId, travelType, PolicyStatus.ACTIVE)
+        List<TravelPolicy> policies = travelPolicyRepository
+                .findListByGrade_IdAndTravelTypeAndStatus(gradeId, travelType, PolicyStatus.ACTIVE)
                 .stream()
                 .filter(p -> p.getEffectiveDate() != null && !p.getEffectiveDate().isAfter(tripDate))
                 .sorted(Comparator.comparing(TravelPolicy::getEffectiveDate).reversed())
@@ -232,7 +260,8 @@ public class PolicyService {
         // Uniqueness check: CityName + Country
         cityTierRepository.findByCityNameIgnoreCaseAndCountryIgnoreCase(request.getCityName(), request.getCountry())
                 .ifPresent(existing -> {
-                    throw new IllegalArgumentException("City tier already exists for city: " + request.getCityName() + " in " + request.getCountry());
+                    throw new IllegalArgumentException("City tier already exists for city: " + request.getCityName()
+                            + " in " + request.getCountry());
                 });
 
         CityTier cityTier = new CityTier(
@@ -240,8 +269,7 @@ public class PolicyService {
                 request.getCountry().trim(),
                 request.getTier(),
                 request.getPerDiemRate(),
-                request.getHotelCapPerNight()
-        );
+                request.getHotelCapPerNight());
 
         return cityTierRepository.save(cityTier);
     }
@@ -263,9 +291,12 @@ public class PolicyService {
         // Uniqueness check if name/country modified
         if (!existing.getCityName().equalsIgnoreCase(request.getCityName().trim()) ||
                 !existing.getCountry().equalsIgnoreCase(request.getCountry().trim())) {
-            cityTierRepository.findByCityNameIgnoreCaseAndCountryIgnoreCase(request.getCityName().trim(), request.getCountry().trim())
+            cityTierRepository
+                    .findByCityNameIgnoreCaseAndCountryIgnoreCase(request.getCityName().trim(),
+                            request.getCountry().trim())
                     .ifPresent(dup -> {
-                        throw new IllegalArgumentException("City tier already exists for city: " + request.getCityName() + " in " + request.getCountry());
+                        throw new IllegalArgumentException("City tier already exists for city: " + request.getCityName()
+                                + " in " + request.getCountry());
                     });
         }
 
@@ -303,14 +334,16 @@ public class PolicyService {
     public CityCostDetailsResponse getCostDetails(String cityName, String country) {
         log.info("Fetching cost details for city: {}, country: {}", cityName, country);
         CityTier tier = cityTierRepository.findByCityNameIgnoreCaseAndCountryIgnoreCase(cityName, country)
-                .orElseThrow(() -> new IllegalArgumentException("No city tier defined for city: " + cityName + " in " + country));
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No city tier defined for city: " + cityName + " in " + country));
         return new CityCostDetailsResponse(tier);
     }
 
     // ==========================================
     // Integration Check Method
     // ==========================================
-    public TravelAllowanceCalculationResponse calculateAllowance(String gradeId, TravelType travelType, String cityName, String country) {
+    public TravelAllowanceCalculationResponse calculateAllowance(String gradeId, TravelType travelType, String cityName,
+            String country) {
         log.info("Integrating entitlements for grade: {}, travelType: {}, city: {}, country: {}",
                 gradeId, travelType, cityName, country);
 
@@ -327,7 +360,8 @@ public class PolicyService {
         resp.setFlightClass(policy.getFlightClass());
         resp.setHotelCategory(policy.getHotelCategory());
 
-        // Final per diem rate can be combined or overridden (e.g. sum or tier per diem rate)
+        // Final per diem rate can be combined or overridden (e.g. sum or tier per diem
+        // rate)
         resp.setPerDiemRate(cost.getPerDiemRate());
         resp.setHotelCapPerNight(cost.getHotelCapPerNight());
         resp.setLocalConveyanceLimit(policy.getLocalConveyanceLimit());
@@ -346,10 +380,14 @@ public class PolicyService {
 
         if (policy.getGrade() == null) {
             String gradeId = "G1";
-            if (policy.getEmployeeRole() == Role.APPROVING_MANAGER) gradeId = "G3";
-            else if (policy.getEmployeeRole() == Role.ADMIN) gradeId = "G6";
-            else if (policy.getEmployeeRole() == Role.FINANCE) gradeId = "G4";
-            else if (policy.getEmployeeRole() == Role.COMPLIANCE) gradeId = "G5";
+            if (policy.getEmployeeRole() == Role.APPROVING_MANAGER)
+                gradeId = "G3";
+            else if (policy.getEmployeeRole() == Role.ADMIN)
+                gradeId = "G6";
+            else if (policy.getEmployeeRole() == Role.FINANCE)
+                gradeId = "G4";
+            else if (policy.getEmployeeRole() == Role.COMPLIANCE)
+                gradeId = "G5";
 
             Grade grade = gradeRepository.findById(gradeId).orElse(null);
             policy.setGrade(grade);
@@ -359,13 +397,16 @@ public class PolicyService {
         if (policy.getPerDiemRate() == null || policy.getPerDiemRate().compareTo(BigDecimal.ZERO) <= 0) {
             policy.setPerDiemRate(new BigDecimal("100.00"));
         }
-        if (policy.getLocalConveyanceLimit() == null || policy.getLocalConveyanceLimit().compareTo(BigDecimal.ZERO) <= 0) {
+        if (policy.getLocalConveyanceLimit() == null
+                || policy.getLocalConveyanceLimit().compareTo(BigDecimal.ZERO) <= 0) {
             policy.setLocalConveyanceLimit(new BigDecimal("50.00"));
         }
 
         // Prevent duplicate active policies for compatibility flows
         if (policy.getGrade() != null) {
-            travelPolicyRepository.findByGrade_IdAndTravelTypeAndStatus(policy.getGrade().getId(), policy.getTravelType(), PolicyStatus.ACTIVE)
+            travelPolicyRepository
+                    .findByGrade_IdAndTravelTypeAndStatus(policy.getGrade().getId(), policy.getTravelType(),
+                            PolicyStatus.ACTIVE)
                     .ifPresent(existing -> {
                         existing.setStatus(PolicyStatus.SUPERSEDED);
                         travelPolicyRepository.save(existing);

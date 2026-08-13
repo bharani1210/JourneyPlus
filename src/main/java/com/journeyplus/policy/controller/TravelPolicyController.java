@@ -55,6 +55,13 @@ public class TravelPolicyController {
         return ResponseEntity.ok(response);
     }
 
+    @PostMapping("/{id}/activate")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<TravelPolicyResponse> activatePolicy(@PathVariable Long id) {
+        TravelPolicyResponse response = policyService.activatePolicy(id);
+        return ResponseEntity.ok(response);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<TravelPolicyResponse> getPolicyById(@PathVariable Long id) {
         TravelPolicyResponse response = policyService.getPolicyById(id);

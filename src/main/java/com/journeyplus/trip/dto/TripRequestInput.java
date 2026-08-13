@@ -34,6 +34,8 @@ public class TripRequestInput {
     @JsonAlias("approvingManagerUsername")
     private String approverUsername;
 
+    private Long passportDocumentId;
+
     public String getPurpose() {
         return purpose;
     }
@@ -127,5 +129,13 @@ public class TripRequestInput {
     @Deprecated
     public void setApprovingManagerUsername(String approvingManagerUsername) {
         this.approverUsername = approvingManagerUsername;
+    }
+
+    public Long getPassportDocumentId() {
+        return passportDocumentId;
+    }
+
+    public void setPassportDocumentId(Long passportDocumentId) {
+        this.passportDocumentId = passportDocumentId;
     }
 }

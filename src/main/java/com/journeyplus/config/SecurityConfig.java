@@ -63,6 +63,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                     .requestMatchers("/api/auth/**").permitAll()
+                    .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/grades").permitAll()
                     .requestMatchers("/actuator/**").permitAll()
                     // Allow Swagger/OpenAPI UI and docs
                     .requestMatchers(

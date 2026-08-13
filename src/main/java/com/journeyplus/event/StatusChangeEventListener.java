@@ -1,5 +1,6 @@
 package com.journeyplus.event;
 
+import lombok.extern.slf4j.Slf4j;
 import com.journeyplus.iam.entity.User;
 import com.journeyplus.iam.repository.UserRepository;
 import com.journeyplus.notification.entity.Notification;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
+@Slf4j
 public class StatusChangeEventListener {
 
     private final NotificationRepository notificationRepository;
@@ -24,8 +26,7 @@ public class StatusChangeEventListener {
     public void handleStatusChangeEvent(StatusChangeEvent event) {
         try {
             Long userId = event.getUserId();
-            org.slf4j.LoggerFactory.getLogger(StatusChangeEventListener.class)
-                .info("Received StatusChangeEvent for userId={} title={}", userId, event.getTitle());
+            log.info("Received StatusChangeEvent for userId={} title={}", userId, event.getTitle());
 
             User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found for notification: " + userId));
@@ -36,8 +37,7 @@ public class StatusChangeEventListener {
             }
             notificationRepository.save(notification);
         } catch (Exception e) {
-            org.slf4j.LoggerFactory.getLogger(StatusChangeEventListener.class)
-                .error("Failed to handle StatusChangeEvent: {}", e.getMessage());
+            log.error("Failed to handle StatusChangeEvent: {}", e.getMessage());
         }
     }
 }

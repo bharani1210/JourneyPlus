@@ -46,7 +46,7 @@ public class DocumentController {
         User currentUser = userService.getUserByUsername(auth.getName());
 
         boolean allowed = currentUser.getId().equals(doc.getOwnerId())
-                || auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_FINANCE") || a.getAuthority().equals("ROLE_COMPLIANCE") || a.getAuthority().equals("ROLE_APPROVING_MANAGER"));
+                || auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_FINANCE") || a.getAuthority().equals("ROLE_COMPLIANCE") || a.getAuthority().equals("ROLE_APPROVING_MANAGER") || a.getAuthority().equals("ROLE_TRAVEL_DESK"));
 
         if (!allowed) {
             return ResponseEntity.status(403).build();
@@ -59,8 +59,53 @@ public class DocumentController {
                 .body(data);
     }
 
+    @GetMapping("/download-by-path")
+    public ResponseEntity<?> downloadByPath(@RequestParam("path") String rawPath) {
+        try {
+            if (rawPath == null || rawPath.isBlank()) {
+                return ResponseEntity.badRequest().build();
+            }
+
+            Document doc = documentService.findByPath(rawPath);
+            if (doc == null) {
+                // Also try normalized slashes
+                doc = documentService.findByPath(rawPath.replace("\\", "/"));
+            }
+            if (doc == null) {
+                doc = documentService.findByPath(rawPath.replace("/", "\\"));
+            }
+
+            if (doc != null) {
+                byte[] data = documentService.loadContent(doc);
+                return ResponseEntity.ok()
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + doc.getFilename() + "\"")
+                        .contentType(MediaType.parseMediaType(doc.getContentType() == null ? "application/pdf" : doc.getContentType()))
+                        .body(data);
+            }
+
+            // Fallback: try loading directly from file path on disk
+            java.io.File file = new java.io.File(rawPath);
+            if (file.exists() && file.isFile()) {
+                byte[] data = java.nio.file.Files.readAllBytes(file.toPath());
+                String filename = file.getName();
+                if (filename.contains("_")) {
+                    filename = filename.substring(filename.indexOf("_") + 1);
+                }
+                return ResponseEntity.ok()
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                        .contentType(MediaType.APPLICATION_PDF)
+                        .body(data);
+            }
+
+            return ResponseEntity.notFound().build();
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
     @GetMapping("")
     public ResponseEntity<List<Document>> listOwn() {
+
         org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
         User currentUser = userService.getUserByUsername(auth.getName());
         return ResponseEntity.ok(documentService.listForOwner(currentUser.getId()));

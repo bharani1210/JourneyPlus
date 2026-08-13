@@ -60,37 +60,55 @@ public class PolicyComplianceEngine {
         }
 
         java.time.LocalDateTime tripDate = claim.getTripRequest().getDepartureDate().atStartOfDay();
-        List<TravelPolicy> policies = travelPolicyRepository.findListByGrade_IdAndTravelTypeAndStatus(gradeId, travelType, com.journeyplus.policy.entity.PolicyStatus.ACTIVE)
-                .stream()
-                .filter(p -> p.getEffectiveDate() != null && !p.getEffectiveDate().isAfter(tripDate))
-                .sorted(java.util.Comparator.comparing(TravelPolicy::getEffectiveDate).reversed())
-                .toList();
-        if (!policies.isEmpty()) {
-            matchedPolicy = policies.get(0);
+        List<TravelPolicy> activePolicies = travelPolicyRepository.findListByGrade_IdAndTravelTypeAndStatus(gradeId, travelType, com.journeyplus.policy.entity.PolicyStatus.ACTIVE);
+        if (activePolicies.isEmpty()) {
+            activePolicies = travelPolicyRepository.findAll().stream()
+                    .filter(p -> p.getStatus() == com.journeyplus.policy.entity.PolicyStatus.ACTIVE)
+                    .toList();
         }
 
-        // 1. Check Per Diem / Local Conveyance Limits (OverEntitlement)
-        boolean isOverEntitlement = false;
-        BigDecimal lineLimit = BigDecimal.ZERO;
+        if (!activePolicies.isEmpty()) {
+            matchedPolicy = activePolicies.stream()
+                    .filter(p -> p.getEffectiveDate() == null || !p.getEffectiveDate().isAfter(tripDate))
+                    .max(java.util.Comparator.comparing(p -> p.getEffectiveDate() != null ? p.getEffectiveDate() : java.time.LocalDateTime.MIN))
+                    .orElse(activePolicies.get(0));
+        }
 
-        if (matchedPolicy != null) {
-            if ("TRANSPORT".equalsIgnoreCase(line.getCategory())) {
-                lineLimit = matchedPolicy.getLocalConveyanceLimit();
-                if (lineLimit != null && line.getUsdEquivalent().compareTo(lineLimit) > 0) {
-                    isOverEntitlement = true;
-                    BigDecimal diff = line.getUsdEquivalent().subtract(lineLimit);
-                    exceededAmount = exceededAmount.add(diff);
-                    violations.append("Local transport limit of ").append(lineLimit).append(" USD exceeded by ").append(diff).append(" USD. ");
-                }
-            } else if ("MEALS".equalsIgnoreCase(line.getCategory()) || "MISC".equalsIgnoreCase(line.getCategory())) {
-                lineLimit = matchedPolicy.getPerDiemRate();
-                if (lineLimit != null && line.getUsdEquivalent().compareTo(lineLimit) > 0) {
-                    isOverEntitlement = true;
-                    BigDecimal diff = line.getUsdEquivalent().subtract(lineLimit);
-                    exceededAmount = exceededAmount.add(diff);
-                    violations.append("Policy per diem limit of ").append(lineLimit).append(" USD exceeded by ").append(diff).append(" USD. ");
-                }
-            }
+        // 1. Check Per-Category & Overall Policy Limits (OverEntitlement)
+        boolean isOverEntitlement = false;
+        BigDecimal maxCap = matchedPolicy != null && matchedPolicy.getMaxAmountPerTrip() != null 
+                ? matchedPolicy.getMaxAmountPerTrip() 
+                : new BigDecimal("1000.00");
+
+        BigDecimal perDiem = matchedPolicy != null && matchedPolicy.getPerDiemRate() != null 
+                ? matchedPolicy.getPerDiemRate() 
+                : new BigDecimal("100.00");
+
+        BigDecimal transportCap = matchedPolicy != null && matchedPolicy.getLocalConveyanceLimit() != null 
+                ? matchedPolicy.getLocalConveyanceLimit() 
+                : new BigDecimal("50.00");
+
+        BigDecimal lineLimit = maxCap;
+        if ("TRANSPORT".equalsIgnoreCase(line.getCategory())) {
+            lineLimit = transportCap;
+        } else if ("MEALS".equalsIgnoreCase(line.getCategory()) || "MISC".equalsIgnoreCase(line.getCategory())) {
+            lineLimit = perDiem;
+        } else {
+            lineLimit = maxCap;
+        }
+
+        if (lineLimit != null && line.getUsdEquivalent().compareTo(lineLimit) > 0) {
+            isOverEntitlement = true;
+            BigDecimal diff = line.getUsdEquivalent().subtract(lineLimit);
+            exceededAmount = exceededAmount.add(diff);
+            violations.append("Expense Limit Error: Amount (").append(line.getUsdEquivalent())
+                      .append(" USD) exceeds limit cap of ").append(lineLimit).append(" USD. ");
+        } else if (maxCap != null && line.getUsdEquivalent().compareTo(maxCap) > 0) {
+            isOverEntitlement = true;
+            BigDecimal diff = line.getUsdEquivalent().subtract(maxCap);
+            exceededAmount = exceededAmount.add(diff);
+            violations.append("Expense Limit Error: Amount (").append(line.getUsdEquivalent())
+                      .append(" USD) exceeds policy limit cap of ").append(maxCap).append(" USD. ");
         }
 
         // 2. Check City Tier Daily Allowance & Hotel Cap (OverEntitlement)
@@ -104,7 +122,7 @@ public class PolicyComplianceEngine {
                     isOverEntitlement = true;
                     BigDecimal diff = line.getUsdEquivalent().subtract(hotelCap);
                     exceededAmount = exceededAmount.add(diff);
-                    violations.append("City tier hotel cap of ").append(hotelCap).append(" USD exceeded by ").append(diff).append(" USD. ");
+                    violations.append("Expense Limit Error: City tier hotel cap of ").append(hotelCap).append(" USD exceeded by ").append(diff).append(" USD. ");
                 }
             } else if ("MEALS".equalsIgnoreCase(line.getCategory())) {
                 BigDecimal dailyLimit = tier.getPerDiemRate();
@@ -112,7 +130,7 @@ public class PolicyComplianceEngine {
                     isOverEntitlement = true;
                     BigDecimal diff = line.getUsdEquivalent().subtract(dailyLimit);
                     exceededAmount = exceededAmount.add(diff);
-                    violations.append("City tier daily allowance per-diem limit of ").append(dailyLimit).append(" USD exceeded by ").append(diff).append(" USD. ");
+                    violations.append("Expense Limit Error: City tier daily allowance per-diem limit of ").append(dailyLimit).append(" USD exceeded by ").append(diff).append(" USD. ");
                 }
             }
         }
@@ -125,7 +143,7 @@ public class PolicyComplianceEngine {
         boolean isMissingReceipt = (line.getReceiptPath() == null || line.getReceiptPath().isBlank());
         if (isMissingReceipt) {
             hasBreach = true;
-            violations.append("Receipt is missing. ");
+            violations.append("Receipt Error: Receipt is missing for this expense. ");
         }
 
         // 4. Check for Late Claim (>30 days after trip return date)
@@ -135,7 +153,7 @@ public class PolicyComplianceEngine {
         if (submissionDate.isAfter(returnDate.plusDays(30))) {
             isLateClaim = true;
             hasBreach = true;
-            violations.append("Late claim submission: submitted more than 30 days after trip return date. ");
+            violations.append("Submission Error: Late claim submission (submitted more than 30 days after trip return date). ");
         }
 
         if (hasBreach) {

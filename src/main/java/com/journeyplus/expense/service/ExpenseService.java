@@ -5,8 +5,7 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,9 +26,8 @@ import com.journeyplus.expense.dto.ExpenseLineRequest;
 import com.journeyplus.advance.repository.AdvanceRequestRepository;
 
 @Service
+@Slf4j
 public class ExpenseService {
-
-    private static final Logger log = LoggerFactory.getLogger(ExpenseService.class);
 
     private final ExpenseClaimRepository expenseClaimRepository;
     private final ExpenseLineRepository expenseLineRepository;
@@ -40,6 +38,8 @@ public class ExpenseService {
     private final PolicyComplianceEngine complianceEngine;
     private final ApplicationEventPublisher eventPublisher;
     private final UserRepository userRepository;
+    private final com.journeyplus.policy.repository.TravelPolicyRepository travelPolicyRepository;
+    private final com.journeyplus.compliance.repository.ComplianceAuditRepository complianceAuditRepository;
 
     public ExpenseService(
             ExpenseClaimRepository expenseClaimRepository,
@@ -50,7 +50,9 @@ public class ExpenseService {
             com.journeyplus.advance.repository.AdvanceSettlementRepository advanceSettlementRepository,
             PolicyComplianceEngine complianceEngine,
             ApplicationEventPublisher eventPublisher,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            com.journeyplus.policy.repository.TravelPolicyRepository travelPolicyRepository,
+            com.journeyplus.compliance.repository.ComplianceAuditRepository complianceAuditRepository) {
         this.expenseClaimRepository = expenseClaimRepository;
         this.expenseLineRepository = expenseLineRepository;
         this.reimbursementRepository = reimbursementRepository;
@@ -60,6 +62,8 @@ public class ExpenseService {
         this.complianceEngine = complianceEngine;
         this.eventPublisher = eventPublisher;
         this.userRepository = userRepository;
+        this.travelPolicyRepository = travelPolicyRepository;
+        this.complianceAuditRepository = complianceAuditRepository;
     }
 
     // Standard static conversion rates for multi-currency conversion to USD
@@ -89,7 +93,8 @@ public class ExpenseService {
         BigDecimal totalAdvanceUsd = BigDecimal.ZERO;
         for (com.journeyplus.advance.entity.AdvanceRequest adv : advances) {
             if (adv.getStatus() == com.journeyplus.advance.entity.AdvanceStatus.DISBURSED ||
-                adv.getStatus() == com.journeyplus.advance.entity.AdvanceStatus.SETTLED) {
+                adv.getStatus() == com.journeyplus.advance.entity.AdvanceStatus.SETTLED ||
+                adv.getStatus() == com.journeyplus.advance.entity.AdvanceStatus.APPROVED) {
                 // Check if there are settlements for this advance request
                 List<com.journeyplus.advance.entity.AdvanceSettlement> settlements =
                     advanceSettlementRepository.findByAdvanceRequest_Id(adv.getId());
@@ -121,8 +126,30 @@ public class ExpenseService {
 
         claim.setAdvanceAdjusted(totalAdvanceClaimCurrency);
 
-        // netReimbursable = totalAmount - advanceAdjusted
-        BigDecimal net = claim.getTotalAmount().subtract(totalAdvanceClaimCurrency);
+        // ── Net Payable Calculation ──────────────────────────────────────────────
+        // Formula: Net Payable = max(0, min(totalClaimed, policyLimit)) - advanceDeducted
+        //
+        // Step 1: Determine the effective policy cap for this trip/grade.
+        //         Defaults to 10,000 if no matching active policy is found.
+        BigDecimal policyCap = new BigDecimal("10000.00");
+        if (claim.getTripRequest() != null) {
+            policyCap = getTripBudgetLimit(claim.getTripRequest());
+        }
+
+        // Step 2: The claimable amount is the LESSER of what was claimed and the policy cap.
+        //         If total claimed is 0 (no lines added yet), claimable is also 0.
+        BigDecimal claimable = claim.getTotalAmount().min(policyCap);
+        if (claimable.compareTo(BigDecimal.ZERO) < 0) {
+            claimable = BigDecimal.ZERO;
+        }
+
+        // Step 3: Net payable = claimable − advance already deducted.
+        //         Cannot go below zero (employee won't owe money to the company from claims).
+        BigDecimal net = claimable.subtract(totalAdvanceClaimCurrency);
+        if (net.compareTo(BigDecimal.ZERO) < 0) {
+            net = BigDecimal.ZERO;
+        }
+
         claim.setNetReimbursable(net);
     }
 
@@ -239,15 +266,37 @@ public class ExpenseService {
         BigDecimal totalClaimed = BigDecimal.ZERO;
         BigDecimal usdTotal = BigDecimal.ZERO;
         for (ExpenseLine l : lines) {
-            if (l.getStatus() == com.journeyplus.expense.entity.ExpenseLineStatus.INCLUDED) {
+            if (l.getAmount() != null) {
                 totalClaimed = totalClaimed.add(l.getAmount());
-                usdTotal = usdTotal.add(l.getUsdEquivalent());
+                usdTotal = usdTotal.add(l.getUsdEquivalent() != null ? l.getUsdEquivalent() : BigDecimal.ZERO);
             }
         }
         claim.setTotalAmount(totalClaimed);
         claim.setUsdEquivalent(usdTotal);
         calculateAdvanceAndNetReimbursable(claim);
         expenseClaimRepository.save(claim);
+    }
+
+    public BigDecimal getTripBudgetLimit(com.journeyplus.trip.entity.TripRequest trip) {
+        if (trip == null || trip.getEmployee() == null || trip.getEmployee().getGrade() == null) {
+            return new BigDecimal("10000.00");
+        }
+        String gradeId = trip.getEmployee().getGrade().getId();
+        String tType = trip.getTravelType();
+        com.journeyplus.policy.entity.TravelType travelType = com.journeyplus.policy.entity.TravelType.DOMESTIC;
+        if (tType != null && ("INTERNATIONAL".equalsIgnoreCase(tType) || "INTL".equalsIgnoreCase(tType))) {
+            travelType = com.journeyplus.policy.entity.TravelType.INTERNATIONAL;
+        }
+        java.time.LocalDateTime tripDateTime = trip.getDepartureDate().atStartOfDay();
+        List<com.journeyplus.policy.entity.TravelPolicy> policies = travelPolicyRepository.findListByGrade_IdAndTravelTypeAndStatus(gradeId, travelType, com.journeyplus.policy.entity.PolicyStatus.ACTIVE)
+                .stream()
+                .filter(p -> p.getEffectiveDate() != null && !p.getEffectiveDate().isAfter(tripDateTime))
+                .sorted(java.util.Comparator.comparing(com.journeyplus.policy.entity.TravelPolicy::getEffectiveDate).reversed())
+                .toList();
+        if (!policies.isEmpty()) {
+            return policies.get(0).getMaxAmountPerTrip();
+        }
+        return new BigDecimal("10000.00");
     }
 
     @Transactional
@@ -265,29 +314,277 @@ public class ExpenseService {
             throw new IllegalStateException("Only DRAFT claims can be submitted");
         }
 
-        claim.setStatus(ExpenseStatus.SUBMITTED);
+        List<com.journeyplus.expense.entity.ExpenseLine> allLines = expenseLineRepository.findByExpenseClaim_Id(claimId);
+        if (allLines.isEmpty()) {
+            throw new IllegalStateException("Cannot submit a claim with no expense lines");
+        }
+
+        // Check if all lines are still FLAGGED or UNDER_REVIEW - cannot submit until at least one is INCLUDED
+        long includedCount = allLines.stream()
+                .filter(l -> l.getStatus() == com.journeyplus.expense.entity.ExpenseLineStatus.INCLUDED)
+                .count();
+        if (includedCount == 0) {
+            throw new IllegalStateException("At least one expense line must be INCLUDED (compliance-cleared) before submitting the claim.");
+        }
+
+        // Recompute totals using only INCLUDED lines
+        recomputeClaimTotals(claim);
+        claim.setStatus(ExpenseStatus.INCLUDED);
         claim.setSubmittedDate(LocalDate.now());
         ExpenseClaim saved = expenseClaimRepository.save(claim);
-        log.info("Expense claim ID: {} successfully submitted", claimId);
+        log.info("Expense claim ID: {} submitted as INCLUDED (with {} INCLUDED lines out of {} total) - forwarded to manager", claimId, includedCount, allLines.size());
 
-        // Notify Approving Manager
-        if (claim.getTripRequest().getApprovingManager() != null) {
-            log.info("Publishing status event for approving manager ID: {} for submitted claim ID: {}",
-                    claim.getTripRequest().getApprovingManager().getId(), claimId);
+        // Notify Manager
+        User approver = claim.getApprover();
+        if (approver == null && claim.getTripRequest() != null) {
+            approver = claim.getTripRequest().getApprover();
+        }
+        if (approver == null && claim.getTripRequest() != null) {
+            approver = claim.getTripRequest().getApprovingManager();
+        }
+        if (approver != null) {
+            long flaggedCount = allLines.size() - includedCount;
+            String flaggedNote = flaggedCount > 0 ? " Note: " + flaggedCount + " line(s) are still pending compliance review and excluded from this submission." : "";
             eventPublisher.publishEvent(new StatusChangeEvent(
-                claim.getTripRequest().getApprovingManager().getId(),
+                approver.getId(),
                 "Expense Claim Submitted",
                 "An expense claim titled '" + claim.getClaimTitle() + "' has been submitted by " +
-                claim.getEmployee().getUsername() + " and is awaiting your review.",
+                claim.getEmployee().getUsername() + " and is awaiting your review." + flaggedNote,
                 claim.getEmployee() != null ? claim.getEmployee().getId() : null,
                 claim.getEmployee() != null ? claim.getEmployee().getUsername() : null,
                 com.journeyplus.notification.entity.NotificationCategory.ExpenseClaim
             ));
-        } else {
-            log.warn("No approving manager found for trip request associated with claim ID: {}", claimId);
+        }
+        return saved;
+    }
+
+    @Transactional
+    public ExpenseClaim submitFlaggedJustification(Long claimId, String reason) {
+        log.info("Submitting justification for flagged claim ID: {}", claimId);
+        ExpenseClaim claim = expenseClaimRepository.findById(claimId)
+                .orElseThrow(() -> new IllegalArgumentException("Expense claim not found"));
+
+        if (claim.getStatus() != ExpenseStatus.FLAGGED) {
+            throw new IllegalStateException("Only FLAGGED claims can submit a justification");
+        }
+
+        claim.setStatus(ExpenseStatus.UNDER_REVIEW);
+        claim.setFlaggedReason(reason);
+        ExpenseClaim saved = expenseClaimRepository.save(claim);
+
+        // Notify Compliance
+        try {
+            List<User> complianceUsers = userRepository.findAll().stream()
+                .filter(u -> u.getRole() == com.journeyplus.iam.entity.Role.COMPLIANCE)
+                .toList();
+            for (User comp : complianceUsers) {
+                eventPublisher.publishEvent(new StatusChangeEvent(
+                    comp.getId(),
+                    "Flagged Expense Claim Review",
+                    "A flagged expense claim '" + claim.getClaimTitle() + "' has been submitted by " +
+                    claim.getEmployee().getUsername() + " with justification: \"" + reason + "\". Pending compliance review.",
+                    claim.getEmployee().getId(),
+                    claim.getEmployee().getUsername(),
+                    com.journeyplus.notification.entity.NotificationCategory.ExpenseClaim
+                ));
+            }
+        } catch (Exception e) {
+            log.warn("Failed to notify Compliance users: {}", e.getMessage());
         }
 
         return saved;
+    }
+
+    @Transactional
+    public ExpenseClaim complianceReviewClaim(Long claimId, boolean approved, String comments) {
+        log.info("Compliance review for claim ID: {} - approved: {}", claimId, approved);
+        ExpenseClaim claim = expenseClaimRepository.findById(claimId)
+                .orElseThrow(() -> new IllegalArgumentException("Expense claim not found"));
+
+        if (approved) {
+            claim.setStatus(ExpenseStatus.APPROVED);
+            claim.setManagerComments(comments);
+            ExpenseClaim saved = expenseClaimRepository.save(claim);
+
+            // Check if under-utilized
+            BigDecimal totalClaimed = claim.getTotalAmount();
+            BigDecimal advanceAdjusted = claim.getAdvanceAdjusted();
+            if (advanceAdjusted.compareTo(totalClaimed) > 0) {
+                BigDecimal remaining = advanceAdjusted.subtract(totalClaimed);
+                // Notify Finance
+                try {
+                    List<User> financeUsers = userRepository.findAll().stream()
+                        .filter(u -> u.getRole() == com.journeyplus.iam.entity.Role.FINANCE)
+                        .toList();
+                    for (User fin : financeUsers) {
+                        eventPublisher.publishEvent(new StatusChangeEvent(
+                            fin.getId(),
+                            "Refund Request: Advance Under-utilized",
+                            "Under-utilization for claim '" + claim.getClaimTitle() + "' has been approved by Compliance. Please request the refund of " + remaining + " USD from " + claim.getEmployee().getUsername() + ".",
+                            null,
+                            "Compliance",
+                            com.journeyplus.notification.entity.NotificationCategory.ExpenseClaim
+                        ));
+                    }
+                } catch (Exception e) {
+                    log.warn("Failed to notify Finance for refund: {}", e.getMessage());
+                }
+
+                // Notify Employee
+                eventPublisher.publishEvent(new StatusChangeEvent(
+                    claim.getEmployee().getId(),
+                    "Refund Request Notice",
+                    "Compliance has approved your under-utilized advance claim. Please return the remaining " + remaining + " USD to Finance within the required period.",
+                    null,
+                    "Compliance",
+                    com.journeyplus.notification.entity.NotificationCategory.ExpenseClaim
+                ));
+            }
+
+            // Notify Manager
+            if (claim.getApprover() != null) {
+                eventPublisher.publishEvent(new StatusChangeEvent(
+                    claim.getApprover().getId(),
+                    "Expense Claim Approved by Compliance",
+                    "Expense claim '" + claim.getClaimTitle() + "' by " + claim.getEmployee().getUsername() + " has been cleared and approved by Compliance.",
+                    claim.getEmployee().getId(),
+                    claim.getEmployee().getUsername(),
+                    com.journeyplus.notification.entity.NotificationCategory.ExpenseClaim
+                ));
+            }
+
+            return saved;
+        } else {
+            claim.setStatus(ExpenseStatus.REJECTED);
+            claim.setManagerComments(comments);
+            ExpenseClaim saved = expenseClaimRepository.save(claim);
+
+            // Notify Employee
+            eventPublisher.publishEvent(new StatusChangeEvent(
+                claim.getEmployee().getId(),
+                "Expense Claim Rejected by Compliance",
+                "Your expense claim '" + claim.getClaimTitle() + "' was rejected by Compliance. Comments: " + comments,
+                null,
+                "Compliance",
+                com.journeyplus.notification.entity.NotificationCategory.ExpenseClaim
+            ));
+
+            return saved;
+        }
+    }
+
+    /**
+     * Employee submits a justification for a single flagged expense line.
+     * The line moves to UNDER_REVIEW so compliance can decide.
+     */
+    @Transactional
+    public com.journeyplus.expense.entity.ExpenseLine submitLineJustification(Long claimId, Long lineId, String reason) {
+        log.info("Employee submitting justification for line ID: {} on claim ID: {}", lineId, claimId);
+        com.journeyplus.expense.entity.ExpenseLine line = expenseLineRepository.findById(lineId)
+                .orElseThrow(() -> new IllegalArgumentException("Expense line not found"));
+
+        if (!line.getExpenseClaim().getId().equals(claimId)) {
+            throw new IllegalArgumentException("Line does not belong to this claim");
+        }
+        if (line.getStatus() != com.journeyplus.expense.entity.ExpenseLineStatus.FLAGGED) {
+            throw new IllegalStateException("Only FLAGGED lines can be submitted for justification");
+        }
+
+        line.setJustifiedReason(reason);
+        line.setStatus(com.journeyplus.expense.entity.ExpenseLineStatus.UNDER_REVIEW);
+        com.journeyplus.expense.entity.ExpenseLine saved = expenseLineRepository.save(line);
+
+        // Notify Compliance
+        try {
+            List<User> complianceUsers = userRepository.findAll().stream()
+                .filter(u -> u.getRole() == com.journeyplus.iam.entity.Role.COMPLIANCE)
+                .toList();
+            ExpenseClaim claim = line.getExpenseClaim();
+            for (User comp : complianceUsers) {
+                eventPublisher.publishEvent(new StatusChangeEvent(
+                    comp.getId(),
+                    "Flagged Expense Line — Justification Submitted",
+                    "Employee " + claim.getEmployee().getUsername() + " submitted a justification for a " +
+                    line.getCategory() + " expense line on claim '" + claim.getClaimTitle() + "': \"" + reason + "\".",
+                    claim.getEmployee().getId(),
+                    claim.getEmployee().getUsername(),
+                    com.journeyplus.notification.entity.NotificationCategory.ExpenseClaim
+                ));
+            }
+        } catch (Exception e) {
+            log.warn("Failed to notify Compliance for line justification: {}", e.getMessage());
+        }
+
+        return saved;
+    }
+
+    /**
+     * Compliance approves or rejects a single line that is UNDER_REVIEW.
+     * Approve → INCLUDED. Reject → back to FLAGGED (employee can re-justify).
+     */
+    @Transactional
+    public com.journeyplus.expense.entity.ExpenseLine complianceReviewLine(Long claimId, Long lineId, boolean approved, String notes) {
+        log.info("Compliance reviewing line ID: {} on claim ID: {} — approved: {}", lineId, claimId, approved);
+        com.journeyplus.expense.entity.ExpenseLine line = expenseLineRepository.findById(lineId)
+                .orElseThrow(() -> new IllegalArgumentException("Expense line not found"));
+
+        if (!line.getExpenseClaim().getId().equals(claimId)) {
+            throw new IllegalArgumentException("Line does not belong to this claim");
+        }
+        if (line.getStatus() != com.journeyplus.expense.entity.ExpenseLineStatus.UNDER_REVIEW) {
+            throw new IllegalStateException("Only UNDER_REVIEW lines can be reviewed by Compliance");
+        }
+
+        line.setComplianceReviewNotes(notes);
+        ExpenseClaim claim = line.getExpenseClaim();
+
+        if (approved) {
+            line.setStatus(com.journeyplus.expense.entity.ExpenseLineStatus.INCLUDED);
+            line.setPolicyComplianceStatus("COMPLIANT");
+            expenseLineRepository.save(line);
+            recomputeClaimTotals(claim);
+
+            // Notify Employee
+            eventPublisher.publishEvent(new StatusChangeEvent(
+                claim.getEmployee().getId(),
+                "Expense Line Approved by Compliance",
+                "Your " + line.getCategory() + " expense line on claim '" + claim.getClaimTitle() + "' has been cleared by Compliance and is now INCLUDED.",
+                null,
+                "Compliance",
+                com.journeyplus.notification.entity.NotificationCategory.ExpenseClaim
+            ));
+        } else {
+            // Reject: go back to FLAGGED so employee can re-justify
+            line.setStatus(com.journeyplus.expense.entity.ExpenseLineStatus.FLAGGED);
+            expenseLineRepository.save(line);
+
+            // Notify Employee
+            eventPublisher.publishEvent(new StatusChangeEvent(
+                claim.getEmployee().getId(),
+                "Expense Line Rejected by Compliance — Re-justification Required",
+                "Your " + line.getCategory() + " expense line on claim '" + claim.getClaimTitle() + "' justification was rejected by Compliance. Please re-submit your justification. Notes: " + notes,
+                null,
+                "Compliance",
+                com.journeyplus.notification.entity.NotificationCategory.ExpenseClaim
+            ));
+        }
+
+        // Record ComplianceAudit entry
+        try {
+            com.journeyplus.compliance.entity.ComplianceAudit audit = new com.journeyplus.compliance.entity.ComplianceAudit();
+            audit.setExpenseLine(line);
+            audit.setClaim(claim);
+            audit.setAuditNotes(notes);
+            audit.setComplianceStatus(approved ? "PASSED" : "FLAG_BREACH");
+            audit.setAuditOutcome(approved ? com.journeyplus.compliance.entity.AuditOutcome.Clean : com.journeyplus.compliance.entity.AuditOutcome.MajorException);
+            audit.setStatus(com.journeyplus.compliance.entity.AuditStatus.Completed);
+            audit.setAuditDate(java.time.LocalDateTime.now());
+            complianceAuditRepository.save(audit);
+        } catch (Exception ex) {
+            log.warn("Failed to record ComplianceAudit entry: {}", ex.getMessage());
+        }
+
+        return line;
     }
 
     @Transactional
@@ -305,9 +602,9 @@ public class ExpenseService {
                     return new IllegalArgumentException("Expense claim not found");
                 });
 
-        if (claim.getStatus() != ExpenseStatus.SUBMITTED) {
-            log.warn("Failed to review: Claim ID {} is in state {}, only SUBMITTED claims can be approved or rejected", claimId, claim.getStatus());
-            throw new IllegalStateException("Only SUBMITTED claims can be approved or rejected");
+        if (claim.getStatus() != ExpenseStatus.INCLUDED) {
+            log.warn("Failed to review: Claim ID {} is in state {}, only INCLUDED claims can be approved or rejected by Manager", claimId, claim.getStatus());
+            throw new IllegalStateException("Only INCLUDED claims can be approved or rejected by Manager");
         }
 
         // Validate that the manager is the assigned approver or their active delegate
@@ -387,14 +684,32 @@ public class ExpenseService {
             amountPaid = claim.getNetReimbursable();
         }
 
-        reimbursement.setStatus("PROCESSED");
+        if (reimbursement.getStatus() == null) {
+            reimbursement.setStatus("PROCESSED");
+        }
 
-        if ("PROCESSED".equalsIgnoreCase(reimbursement.getStatus())) {
+        String inputStatus = reimbursement.getStatus().toUpperCase();
+        if ("PROCESSED".equalsIgnoreCase(inputStatus)) {
             if (amountPaid.compareTo(claim.getNetReimbursable()) >= 0) {
                 claim.setStatus(ExpenseStatus.PAID);
             } else {
                 claim.setStatus(ExpenseStatus.PARTIALLY_PAID);
             }
+
+            // Update all expense lines to CLAIMED after payment disbursement
+            List<ExpenseLine> lines = expenseLineRepository.findByExpenseClaim_Id(claim.getId());
+            for (ExpenseLine line : lines) {
+                if (line.getStatus() == com.journeyplus.expense.entity.ExpenseLineStatus.INCLUDED ||
+                    line.getStatus() == com.journeyplus.expense.entity.ExpenseLineStatus.FLAGGED ||
+                    line.getStatus() == com.journeyplus.expense.entity.ExpenseLineStatus.UNDER_REVIEW) {
+                    line.setStatus(com.journeyplus.expense.entity.ExpenseLineStatus.CLAIMED);
+                    expenseLineRepository.save(line);
+                }
+            }
+        } else if ("FAILED".equalsIgnoreCase(inputStatus)) {
+            claim.setStatus(ExpenseStatus.FAILED);
+        } else if ("PENDING".equalsIgnoreCase(inputStatus)) {
+            // Keep status as APPROVED (pending payout)
         }
 
         ExpenseClaim savedClaim = expenseClaimRepository.save(claim);
@@ -410,15 +725,15 @@ public class ExpenseService {
             reimbursement.setTransactionReference("TXN-" + System.currentTimeMillis());
         }
         reimbursementRepository.save(reimbursement);
-        log.info("Reimbursement record created successfully for claim ID: {}, payment method: {}", claimId, reimbursement.getPaymentMethod());
+        log.info("Reimbursement record created successfully for claim ID: {}, payment status: {}", claimId, reimbursement.getStatus());
 
         // Notify Employee
         log.info("Publishing status event to employee ID: {} for claim ID: {} with status {}", claim.getEmployee().getId(), claimId, claim.getStatus());
         eventPublisher.publishEvent(new StatusChangeEvent(
             claim.getEmployee().getId(),
-            "Expense Claim " + claim.getStatus().name(),
-            "Your expense claim '" + claim.getClaimTitle() + "' has been paid via " +
-            reimbursement.getPaymentMethod() + ". Status: " + claim.getStatus().name().toLowerCase().replace("_", " "),
+            "Expense Claim Payment: " + reimbursement.getStatus(),
+            "Your expense claim '" + claim.getClaimTitle() + "' payment has been updated to " +
+            reimbursement.getStatus() + " via " + reimbursement.getPaymentMethod() + ".",
             null,
             null,
             com.journeyplus.notification.entity.NotificationCategory.ExpenseClaim
@@ -441,10 +756,27 @@ public class ExpenseService {
         return expenseClaimRepository.findByEmployee_Id(employeeId);
     }
 
+    public List<ExpenseClaim> getClaimsByApprovingManager(Long managerId) {
+        log.info("Retrieving expense claims for approving manager ID: {}", managerId);
+        return expenseClaimRepository.findByApprover_IdOrTripRequest_Approver_Id(managerId, managerId);
+    }
+
+
+    public List<ExpenseClaim> getAllClaims() {
+        log.info("Retrieving all expense claims");
+        return expenseClaimRepository.findAll();
+    }
+
     public List<ExpenseLine> getLinesByClaim(Long claimId) {
         log.info("Retrieving expense lines for claim ID: {}", claimId);
         return expenseLineRepository.findByExpenseClaim_Id(claimId);
     }
+
+    /** Returns all expense lines with status UNDER_REVIEW for the Compliance review queue. */
+    public List<ExpenseLine> getLinesUnderReview() {
+        return expenseLineRepository.findByStatus(com.journeyplus.expense.entity.ExpenseLineStatus.UNDER_REVIEW);
+    }
+
 
     @Transactional
     @AuditAction(module = "EXPENSE", action = "SUBMIT_EXPENSE_LINE")

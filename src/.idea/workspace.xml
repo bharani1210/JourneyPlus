@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ChangeListManager">
+    <list default="true" id="68c7e6f9-5ef1-416e-b51f-f5245ff52d75" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/../.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../data/documents/1781203789354_Screenshot 2026-05-25 113112.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../data/documents/1781349522518_test.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../data/documents/1783876326742_test_receipt.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../data/documents/1783876540138_test_receipt.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../data/documents/1783876747291_test_receipt.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../data/documents/1783876914005_test_receipt.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/../journeyplus-frontend/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/../journeyplus-frontend/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/../journeyplus-frontend/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/App.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/api/admin.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/api/advances.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/api/auth.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/api/compliance.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/api/expenses.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/api/notifications.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/api/reports.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/api/trips.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/components/AppShell.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/components/DataTable.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/components/NotificationBell.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/components/RoleGuard.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/components/StatusBadge.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/components/ui/button.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/components/ui/checkbox.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/components/ui/dialog.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/components/ui/dropdown-menu.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/components/ui/input.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/components/ui/label.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/components/ui/select.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/components/ui/tabs.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/components/ui/toast.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/hooks/index.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/index.css" beforeDir="false" afterPath="$PROJECT_DIR$/../journeyplus-frontend/src/index.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/lib/auth-context.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/lib/axios.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/lib/utils.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/main.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/admin/AuditTrail.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/admin/CityTiers.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/admin/Grades.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/admin/Policies.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/admin/Users.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/advances/Advances.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/analytics/Analytics.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/auth/Forbidden.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/auth/Login.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/auth/Register.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/compliance/Audits.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/compliance/Exceptions.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/dashboard/Approvals.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/dashboard/Dashboard.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/expenses/ExpenseDetails.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/expenses/ExpensesList.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/finance/AdvancesQueue.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/finance/ExpensesQueue.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/notifications/Notifications.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/trips/TripDetails.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/pages/trips/TripsList.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/src/types/index.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/tsconfig.app.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/tsconfig.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/tsconfig.node.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus-frontend/vite.config.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus.log" beforeDir="false" afterPath="$PROJECT_DIR$/../journeyplus.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus.log.2026-07-12.0.gz" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus.log.2026-07-13.0.gz" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../journeyplus.log.2026-07-14.0.gz" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/advance/controller/AdvanceController.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/advance/controller/AdvanceController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/advance/dto/AdvanceResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/advance/dto/AdvanceResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/advance/entity/AdvanceRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/advance/entity/AdvanceRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/advance/entity/AdvanceStatus.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/advance/entity/AdvanceStatus.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/advance/service/AdvanceService.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/advance/service/AdvanceService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/analytics/controller/ReportController.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/analytics/controller/ReportController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/analytics/service/ReportService.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/analytics/service/ReportService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/common/GlobalExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/common/GlobalExceptionHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/compliance/controller/ComplianceController.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/compliance/controller/ComplianceController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/compliance/entity/ComplianceAudit.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/compliance/entity/ComplianceAudit.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/compliance/service/PolicyComplianceEngine.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/compliance/service/PolicyComplianceEngine.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/config/JwtAuthenticationFilter.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/config/JwtAuthenticationFilter.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/config/RSAKeyConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/config/RSAKeyConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/config/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/document/controller/DocumentController.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/document/controller/DocumentController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/document/repository/DocumentRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/document/repository/DocumentRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/document/service/DocumentService.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/document/service/DocumentService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/event/StatusChangeEventListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/event/StatusChangeEventListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/expense.zip" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/expense/controller/ExpenseController.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/expense/controller/ExpenseController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/expense/entity/ExpenseClaim.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/expense/entity/ExpenseClaim.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/expense/entity/ExpenseLine.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/expense/entity/ExpenseLine.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/expense/entity/ExpenseLineStatus.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/expense/entity/ExpenseLineStatus.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/expense/entity/ExpenseStatus.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/expense/entity/ExpenseStatus.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/expense/repository/ExpenseClaimRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/expense/repository/ExpenseClaimRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/expense/repository/ExpenseLineRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/expense/repository/ExpenseLineRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/expense/service/ExpenseService.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/expense/service/ExpenseService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/iam/dto/RegisterRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/iam/dto/RegisterRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/iam/dto/UserResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/iam/dto/UserResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/iam/service/AuthService.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/iam/service/AuthService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/iam/service/GradeService.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/iam/service/GradeService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/iam/service/UserService.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/iam/service/UserService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/notification/controller/NotificationController.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/notification/controller/NotificationController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/policy/controller/TravelPolicyController.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/policy/controller/TravelPolicyController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/policy/dto/TravelPolicyResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/policy/dto/TravelPolicyResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/policy/service/PolicyService.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/policy/service/PolicyService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/trip.zip" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/trip/controller/ItineraryController.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/trip/controller/ItineraryController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/trip/controller/TripRequestController.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/trip/controller/TripRequestController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/trip/dto/ItineraryLegResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/trip/dto/ItineraryLegResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/trip/dto/SimpleUserDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/trip/dto/SimpleUserDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/trip/dto/TripRequestInput.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/trip/dto/TripRequestInput.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/trip/dto/TripResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/trip/dto/TripResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/trip/entity/TripRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/trip/entity/TripRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/trip/repository/TripRequestRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/trip/repository/TripRequestRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/java/com/journeyplus/trip/service/TripService.java" beforeDir="false" afterPath="$PROJECT_DIR$/main/java/com/journeyplus/trip/service/TripService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/java/com/journeyplus/expense/service/ExpenseServiceTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/test/java/com/journeyplus/expense/service/ExpenseServiceTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/java/com/journeyplus/trip/service/TripServiceTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/test/java/com/journeyplus/trip/service/TripServiceTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/backend-0.0.1-SNAPSHOT.jar" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/backend-0.0.1-SNAPSHOT.jar.original" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/advance/controller/AdvanceController.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/advance/controller/AdvanceController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/advance/dto/AdvanceResponse.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/advance/dto/AdvanceResponse.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/advance/entity/AdvanceRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/advance/entity/AdvanceRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/advance/entity/AdvanceSettlement.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/advance/entity/AdvanceSettlement.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/advance/entity/AdvanceStatus.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/advance/entity/AdvanceStatus.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/advance/service/AdvanceService.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/advance/service/AdvanceService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/analytics/controller/ReportController.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/analytics/controller/ReportController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/analytics/dto/TopTravellerResponse.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/analytics/dto/TopTravellerResponse.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/analytics/entity/TravelReport.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/analytics/entity/TravelReport.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/analytics/service/ReportService.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/analytics/service/ReportService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/audit/entity/AuditLog.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/audit/entity/AuditLog.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/audit/service/AuditService.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/audit/service/AuditService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/common/CryptoUtils.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/common/CryptoUtils.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/common/GlobalExceptionHandler.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/common/GlobalExceptionHandler.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/compliance/controller/ComplianceController.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/compliance/controller/ComplianceController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/compliance/entity/ComplianceAudit.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/compliance/entity/ComplianceAudit.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/compliance/entity/PolicyException.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/compliance/entity/PolicyException.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/compliance/service/PolicyComplianceEngine.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/compliance/service/PolicyComplianceEngine.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/config/AuditAspect.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/config/AuditAspect.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/config/JwtAuthenticationFilter.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/config/JwtAuthenticationFilter.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/config/JwtTokenProvider.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/config/JwtTokenProvider.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/config/RSAKeyConfig.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/config/RSAKeyConfig.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/config/SecurityConfig.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/config/SecurityConfig.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/config/SwaggerSecurityConfig.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/config/SwaggerSecurityConfig.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/document/controller/DocumentController.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/document/controller/DocumentController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/document/entity/Document.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/document/entity/Document.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/document/repository/DocumentRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/document/repository/DocumentRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/document/service/DocumentService.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/document/service/DocumentService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/event/StatusChangeEventListener.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/event/StatusChangeEventListener.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/controller/ExpenseController.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/controller/ExpenseController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/entity/ExpenseClaim.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/entity/ExpenseClaim.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/entity/ExpenseLine.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/entity/ExpenseLine.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/entity/ExpenseLineStatus.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/entity/ExpenseLineStatus.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/entity/ExpenseStatus.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/entity/ExpenseStatus.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/entity/Reimbursement.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/entity/Reimbursement.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/repository/ExpenseClaimRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/repository/ExpenseClaimRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/repository/ExpenseLineRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/repository/ExpenseLineRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/service/ExpenseService.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/expense/service/ExpenseService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/controller/AdminRoleController.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/controller/AdminRoleController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/controller/AdminUserApprovalController.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/controller/AdminUserApprovalController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/controller/UserController.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/controller/UserController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/dto/DelegateRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/dto/DelegateRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/dto/GradeRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/dto/GradeRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/dto/RegisterRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/dto/RegisterRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/dto/UserCreateRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/dto/UserCreateRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/dto/UserResponse.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/dto/UserResponse.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/dto/UserUpdateRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/dto/UserUpdateRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/entity/Grade.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/entity/Grade.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/entity/User.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/entity/User.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/repository/UserRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/repository/UserRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/service/AuthService.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/service/AuthService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/service/GradeService.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/service/GradeService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/service/UserService.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/iam/service/UserService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/notification/controller/NotificationController.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/notification/controller/NotificationController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/notification/entity/Notification.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/notification/entity/Notification.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/controller/TravelPolicyController.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/controller/TravelPolicyController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/dto/CityCostDetailsResponse.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/dto/CityCostDetailsResponse.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/dto/CityTierRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/dto/CityTierRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/dto/TravelAllowanceCalculationResponse.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/dto/TravelAllowanceCalculationResponse.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/dto/TravelPolicyRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/dto/TravelPolicyRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/dto/TravelPolicyResponse.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/dto/TravelPolicyResponse.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/entity/CityTier.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/entity/CityTier.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/entity/TravelPolicy.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/entity/TravelPolicy.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/service/PolicyService.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/policy/service/PolicyService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/controller/ItineraryController.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/controller/ItineraryController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/controller/TripRequestController.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/controller/TripRequestController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/dto/ItineraryLegResponse.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/dto/ItineraryLegResponse.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/dto/SimpleUserDTO.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/dto/SimpleUserDTO.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/dto/TripRequestInput.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/dto/TripRequestInput.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/dto/TripResponse.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/dto/TripResponse.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/dto/VisaStatus.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/dto/VisaStatus.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/entity/ItineraryLeg.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/entity/ItineraryLeg.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/entity/TripRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/entity/TripRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/entity/VisaRequirement.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/entity/VisaRequirement.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/repository/TripRequestRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/repository/TripRequestRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/service/TripService$1.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/service/TripService.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/com/journeyplus/trip/service/TripService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/keys/private.pem" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/keys/private.pem" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/classes/keys/public.pem" beforeDir="false" afterPath="$PROJECT_DIR$/../target/classes/keys/public.pem" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/maven-archiver/pom.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/../target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/../target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/../target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/createdFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/../target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/surefire-reports/TEST-com.journeyplus.advance.service.AdvanceServiceTest.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/surefire-reports/TEST-com.journeyplus.expense.service.ExpenseServiceTest.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/surefire-reports/TEST-com.journeyplus.iam.service.AuthServiceTest.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/surefire-reports/TEST-com.journeyplus.policy.service.PolicyServiceTest.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/surefire-reports/TEST-com.journeyplus.trip.service.TripServiceTest.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/surefire-reports/com.journeyplus.advance.service.AdvanceServiceTest.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/surefire-reports/com.journeyplus.expense.service.ExpenseServiceTest.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/surefire-reports/com.journeyplus.iam.service.AuthServiceTest.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/surefire-reports/com.journeyplus.policy.service.PolicyServiceTest.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/surefire-reports/com.journeyplus.trip.service.TripServiceTest.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/test-classes/com/journeyplus/advance/service/AdvanceServiceTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/test-classes/com/journeyplus/advance/service/AdvanceServiceTest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/test-classes/com/journeyplus/expense/service/ExpenseServiceTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/test-classes/com/journeyplus/expense/service/ExpenseServiceTest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/test-classes/com/journeyplus/iam/service/AuthServiceTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/test-classes/com/journeyplus/iam/service/AuthServiceTest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/test-classes/com/journeyplus/policy/service/PolicyServiceTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/test-classes/com/journeyplus/policy/service/PolicyServiceTest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../target/test-classes/com/journeyplus/trip/service/TripServiceTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/../target/test-classes/com/journeyplus/trip/service/TripServiceTest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../tools/smoke_test.ps1" beforeDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "associatedIndex": 4
+}]]></component>
+  <component name="ProjectId" id="3HFf6qm6h7EhjfkY54198qy5TVa" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/2503615/Downloads/Journeyplus with frontend (2)/Journeyplus with frontend/Journeyplus with frontend/testingmodules/src"
+  }
+}]]></component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="68c7e6f9-5ef1-416e-b51f-f5245ff52d75" name="Changes" comment="" />
+      <created>1785468564723</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1785468564723</updated>
+    </task>
+    <servers />
+  </component>
+</project>

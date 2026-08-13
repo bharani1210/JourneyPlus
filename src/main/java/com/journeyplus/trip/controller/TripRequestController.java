@@ -69,6 +69,7 @@ public class TripRequestController {
             tripEntity.setTravelType(r.getTravelType());
             tripEntity.setEstimatedCost(r.getEstimatedCost());
             tripEntity.setComments(r.getComments());
+            tripEntity.setPassportDocumentId(r.getPassportDocumentId());
 
             if (r.getApproverUsername() != null && !r.getApproverUsername().isBlank()) {
                 User mgr = userRepository.findByUsername(r.getApproverUsername())
@@ -105,6 +106,7 @@ public class TripRequestController {
         updatedData.setTravelType(input.getTravelType());
         updatedData.setEstimatedCost(input.getEstimatedCost());
         updatedData.setComments(input.getComments());
+        updatedData.setPassportDocumentId(input.getPassportDocumentId());
         if (input.getApproverUsername() != null && !input.getApproverUsername().isBlank()) {
             User mgr = userRepository.findByUsername(input.getApproverUsername())
                     .orElseThrow(() -> new IllegalArgumentException("Approving manager not found: " + input.getApproverUsername()));
@@ -150,15 +152,14 @@ public class TripRequestController {
     }
 
     @PostMapping("/{id}/complete")
-    @PreAuthorize("hasAnyRole('EMPLOYEE', 'TRAVEL_DESK')")
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public ResponseEntity<TripResponse> completeTripRequest(@PathVariable Long id, @AuthenticationPrincipal User user) {
         TripRequest trip = tripService.getTripRequest(id);
 
-        // Ownership or Travel Desk check
+        // Only the Employee owner of the trip can complete it
         boolean isOwner = trip.getEmployee().getId().equals(user.getId());
-        boolean isTravelDesk = user.getRole() == com.journeyplus.iam.entity.Role.TRAVEL_DESK || user.getRole() == com.journeyplus.iam.entity.Role.ADMIN;
-        if (!isOwner && !isTravelDesk) {
-            throw new org.springframework.security.access.AccessDeniedException("Only the Trip Owner or Travel Desk can complete this trip");
+        if (!isOwner) {
+            throw new org.springframework.security.access.AccessDeniedException("Only the Trip Owner (Employee) can complete this trip");
         }
 
         TripRequest saved = tripService.completeOrCancelTripRequest(id, TripStatus.COMPLETED);
@@ -189,6 +190,25 @@ public class TripRequestController {
         return ResponseEntity.ok(dto);
     }
 
+    // Returns the list of active approving managers so an employee can pick a valid
+    // approver from a dropdown (instead of free-typing a name that may not exist).
+    @GetMapping("/approvers")
+    public ResponseEntity<List<java.util.Map<String, Object>>> getApprovers() {
+        List<java.util.Map<String, Object>> managers = userRepository
+                .findByRole(com.journeyplus.iam.entity.Role.APPROVING_MANAGER)
+                .stream()
+                .filter(User::isActive)
+                .map(m -> {
+                    java.util.Map<String, Object> map = new java.util.HashMap<>();
+                    map.put("id", m.getId());
+                    map.put("username", m.getUsername());
+                    map.put("name", m.getName());
+                    return map;
+                })
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(managers);
+    }
+
     @GetMapping("/pending-approvals")
     @PreAuthorize("hasRole('APPROVING_MANAGER')")
     public ResponseEntity<List<TripResponse>> getPendingApprovals(@AuthenticationPrincipal User manager) {
@@ -201,7 +221,15 @@ public class TripRequestController {
     public ResponseEntity<TripResponse> getTripRequest(@PathVariable Long id, @AuthenticationPrincipal User user) {
         TripRequest trip = tripService.getTripRequest(id);
         validateTripViewAuthorization(trip, user);
-        return ResponseEntity.ok(toTripResponse(trip));
+        TripResponse res = toTripResponse(trip);
+        
+        List<ItineraryLeg> legs = itineraryLegRepository.findByTripRequest_Id(id);
+        List<VisaRequirement> visas = visaRequirementRepository.findByTripRequest_Id(id);
+        
+        res.setItineraryLegs(legs.stream().map(this::toLegResponse).collect(Collectors.toList()));
+        res.setVisas(visas.stream().map(this::toVisaResponse).collect(Collectors.toList()));
+        
+        return ResponseEntity.ok(res);
     }
 
     @GetMapping
@@ -227,6 +255,30 @@ public class TripRequestController {
         List<TripRequest> trips = tripService.filterTrips(targetEmployeeId, status, travelType, destination);
         List<TripResponse> dto = trips.stream().map(this::toTripResponse).collect(Collectors.toList());
         return ResponseEntity.ok(dto);
+    }
+
+    @GetMapping("/traveldesk/stats")
+    @PreAuthorize("hasAnyRole('TRAVEL_DESK', 'ADMIN')")
+    public ResponseEntity<java.util.Map<String, Long>> getTravelDeskStats() {
+        java.util.Map<String, Long> stats = new java.util.HashMap<>();
+        
+        long pendingLegs = itineraryLegRepository.findAll().stream()
+                .filter(leg -> leg.getStatus() == com.journeyplus.trip.entity.ItineraryStatus.PLANNED)
+                .count();
+                
+        long approvedLegs = itineraryLegRepository.findAll().stream()
+                .filter(leg -> leg.getStatus() == com.journeyplus.trip.entity.ItineraryStatus.CONFIRMED)
+                .count();
+
+        long domesticCount = tripService.filterTrips(null, null, "DOMESTIC", null).size();
+        long internationalCount = tripService.filterTrips(null, null, "INTERNATIONAL", null).size();
+
+        stats.put("pendingItineraryLegsCount", pendingLegs);
+        stats.put("approvedItineraryLegsCount", approvedLegs);
+        stats.put("domesticTripCount", domesticCount);
+        stats.put("internationalTripCount", internationalCount);
+
+        return ResponseEntity.ok(stats);
     }
 
     @GetMapping("/{id}/summary")
@@ -283,24 +335,16 @@ public class TripRequestController {
         if (u == null) return null;
         SimpleUserDTO s = new SimpleUserDTO();
         try {
-            if (u instanceof org.hibernate.proxy.HibernateProxy) {
-                org.hibernate.proxy.HibernateProxy proxy = (org.hibernate.proxy.HibernateProxy) u;
-                // Previously this checked isUninitialized() and returned early
-                // with only the ID set, which is why username/email/role came
-                // back null for every approver/employee - the lazy proxy is
-                // essentially always uninitialized at this point since nothing
-                // else in the request would have touched it yet. Forcing the
-                // implementation here triggers Hibernate's normal lazy-load,
-                // which works fine since we're still inside the request's
-                // transaction/session. The outer catch below still provides a
-                // safe ID-only fallback if the session really is closed.
-                u = (User) proxy.getHibernateLazyInitializer().getImplementation();
+            if (u.getId() != null) {
+                u = userRepository.findById(u.getId()).orElse(u);
             }
-
             s.setId(u.getId());
             s.setUsername(u.getUsername());
             s.setEmail(u.getEmail());
             s.setRole(u.getRole() != null ? u.getRole().name() : null);
+            if (u.getGrade() != null) {
+                s.setGradeId(u.getGrade().getId());
+            }
         } catch (Exception e) {
             try {
                 if (u.getId() != null) s.setId(u.getId());
@@ -326,6 +370,7 @@ public class TripRequestController {
         r.setApprover(toSimpleUser(t.getApprover()));
         r.setCreatedDate(t.getCreatedDate());
         r.setUpdatedDate(t.getUpdatedDate());
+        r.setPassportDocumentId(t.getPassportDocumentId());
         return r;
     }
 

@@ -1,11 +1,13 @@
 package com.journeyplus.analytics.service;
 
+import lombok.extern.slf4j.Slf4j;
 import com.journeyplus.advance.entity.AdvanceRequest;
 import com.journeyplus.advance.entity.AdvanceSettlement;
 import com.journeyplus.advance.entity.AdvanceStatus;
 import com.journeyplus.advance.repository.AdvanceRequestRepository;
 import com.journeyplus.advance.repository.AdvanceSettlementRepository;
 import com.journeyplus.analytics.dto.TopTravellerResponse;
+import com.journeyplus.analytics.dto.DashboardStatsResponse;
 import com.journeyplus.analytics.entity.ReportScope;
 import com.journeyplus.analytics.entity.TravelReport;
 import com.journeyplus.analytics.repository.TravelReportRepository;
@@ -19,25 +21,25 @@ import com.journeyplus.expense.repository.ExpenseLineRepository;
 import com.journeyplus.iam.entity.User;
 import com.journeyplus.trip.entity.TripRequest;
 import com.journeyplus.trip.repository.TripRequestRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
+@Slf4j
 public class ReportService {
-
-    private static final Logger log = LoggerFactory.getLogger(ReportService.class);
 
     private final TravelReportRepository travelReportRepository;
     private final TripRequestRepository tripRequestRepository;
@@ -181,7 +183,22 @@ public class ReportService {
             budgetUtilisation = totalSpend.divide(cap, 4, RoundingMode.HALF_UP);
         }
 
-        TravelReport report = new TravelReport();
+        List<TravelReport> existing = travelReportRepository.findAll().stream()
+                .filter(r -> r.getScope() == scope && scopeValue.equalsIgnoreCase(r.getScopeValue()))
+                .toList();
+
+        TravelReport report;
+        if (!existing.isEmpty()) {
+            report = existing.get(0);
+            if (existing.size() > 1) {
+                for (int i = 1; i < existing.size(); i++) {
+                    travelReportRepository.delete(existing.get(i));
+                }
+            }
+        } else {
+            report = new TravelReport();
+        }
+
         report.setTitle("Travel Spend Report - " + scope + " (" + scopeValue + ")");
         report.setReportType("METRICS_" + scope.name().toUpperCase());
         report.setParameters("scopeValue=" + scopeValue);
@@ -201,10 +218,12 @@ public class ReportService {
         return travelReportRepository.save(report);
     }
 
+    @Transactional(readOnly = true)
     public List<TopTravellerResponse> getTopTravellers() {
         log.info("Calculating Top Travellers list");
         List<ExpenseClaim> allClaims = expenseClaimRepository.findAll();
-        Map<User, BigDecimal> userSpend = new HashMap<>();
+        Map<Long, BigDecimal> employeeSpends = new HashMap<>();
+        Map<Long, User> employeeCache = new HashMap<>();
 
         for (ExpenseClaim c : allClaims) {
             if (c.getStatus() == ExpenseStatus.APPROVED ||
@@ -212,19 +231,24 @@ public class ReportService {
                 c.getStatus() == ExpenseStatus.PARTIALLY_PAID) {
                 User emp = c.getEmployee();
                 if (emp != null) {
-                    userSpend.put(emp, userSpend.getOrDefault(emp, BigDecimal.ZERO).add(c.getUsdEquivalent()));
+                    Long empId = emp.getId();
+                    employeeSpends.put(empId, employeeSpends.getOrDefault(empId, BigDecimal.ZERO).add(c.getUsdEquivalent()));
+                    employeeCache.put(empId, emp);
                 }
             }
         }
 
-        return userSpend.entrySet().stream()
-                .map(entry -> new TopTravellerResponse(
-                        entry.getKey().getId(),
-                        entry.getKey().getName(),
-                        entry.getKey().getEmail(),
-                        entry.getKey().getDepartmentId(),
+        return employeeSpends.entrySet().stream()
+                .map(entry -> {
+                    User emp = employeeCache.get(entry.getKey());
+                    return new TopTravellerResponse(
+                        emp.getId(),
+                        emp.getName(),
+                        emp.getEmail(),
+                        emp.getDepartmentId(),
                         entry.getValue()
-                ))
+                    );
+                })
                 .sorted(Comparator.comparing(TopTravellerResponse::getTotalSpend).reversed())
                 .limit(10)
                 .toList();
@@ -236,5 +260,149 @@ public class ReportService {
 
     public List<TravelReport> getAllReports() {
         return travelReportRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public DashboardStatsResponse getDashboardStats() {
+        log.info("Calculating dynamic dashboard stats");
+        
+        List<ExpenseClaim> allClaims = expenseClaimRepository.findAll();
+        List<TripRequest> trips = tripRequestRepository.findAll();
+
+        // 1. Budget Utilisation
+        BigDecimal totalSpend = BigDecimal.ZERO;
+        for (ExpenseClaim c : allClaims) {
+            if (c.getStatus() == ExpenseStatus.APPROVED ||
+                c.getStatus() == ExpenseStatus.PAID ||
+                c.getStatus() == ExpenseStatus.PARTIALLY_PAID) {
+                totalSpend = totalSpend.add(c.getUsdEquivalent());
+            }
+        }
+        
+        BigDecimal budgetUtilisationRate = BigDecimal.ZERO;
+        BigDecimal cap = BigDecimal.valueOf(budgetCap);
+        if (cap.compareTo(BigDecimal.ZERO) > 0) {
+            budgetUtilisationRate = totalSpend.divide(cap, 4, RoundingMode.HALF_UP);
+        }
+
+        // 2. Advance Settlement Rate
+        BigDecimal totalDisbursedAdvancesUsd = BigDecimal.ZERO;
+        BigDecimal totalSettledUtilisedAdvancesUsd = BigDecimal.ZERO;
+
+        for (TripRequest t : trips) {
+            List<AdvanceRequest> advRequests = advanceRequestRepository.findByTripRequest_Id(t.getId());
+            for (AdvanceRequest adv : advRequests) {
+                if (adv.getStatus() == AdvanceStatus.DISBURSED ||
+                    adv.getStatus() == AdvanceStatus.SETTLED) {
+                    BigDecimal advAmt = adv.getUsdEquivalent() != null ? adv.getUsdEquivalent() : adv.getRequestedAmount();
+                    totalDisbursedAdvancesUsd = totalDisbursedAdvancesUsd.add(advAmt);
+
+                    List<AdvanceSettlement> settlements = advanceSettlementRepository.findByAdvanceRequest_Id(adv.getId());
+                    for (AdvanceSettlement set : settlements) {
+                        BigDecimal rate = adv.getUsdEquivalent() != null && adv.getRequestedAmount().compareTo(BigDecimal.ZERO) > 0 ?
+                            adv.getUsdEquivalent().divide(adv.getRequestedAmount(), 4, RoundingMode.HALF_UP) : BigDecimal.ONE;
+                        totalSettledUtilisedAdvancesUsd = totalSettledUtilisedAdvancesUsd.add(set.getAmountUtilised().multiply(rate));
+                    }
+                }
+            }
+        }
+
+        BigDecimal advanceSettlementRate = BigDecimal.ZERO;
+        if (totalDisbursedAdvancesUsd.compareTo(BigDecimal.ZERO) > 0) {
+            advanceSettlementRate = totalSettledUtilisedAdvancesUsd.divide(totalDisbursedAdvancesUsd, 4, RoundingMode.HALF_UP);
+        }
+
+        // 3. Policy Exception Rate
+        long totalLines = 0;
+        long flaggedLines = 0;
+        for (ExpenseClaim c : allClaims) {
+            List<ExpenseLine> lines = expenseLineRepository.findByExpenseClaim_Id(c.getId());
+            totalLines += lines.size();
+            flaggedLines += lines.stream().filter(l -> l.getStatus() == ExpenseLineStatus.FLAGGED ||
+                                                       l.getStatus() == ExpenseLineStatus.REJECTED).count();
+        }
+
+        BigDecimal policyExceptionRate = BigDecimal.ZERO;
+        if (totalLines > 0) {
+            policyExceptionRate = BigDecimal.valueOf(flaggedLines).divide(BigDecimal.valueOf(totalLines), 4, RoundingMode.HALF_UP);
+        }
+
+        // 4. Spend by Department
+        Map<String, BigDecimal> deptSpends = new HashMap<>();
+        for (ExpenseClaim c : allClaims) {
+            if (c.getStatus() == ExpenseStatus.APPROVED ||
+                c.getStatus() == ExpenseStatus.PAID ||
+                c.getStatus() == ExpenseStatus.PARTIALLY_PAID) {
+                String dept = c.getEmployee() != null ? c.getEmployee().getDepartmentId() : "Unknown";
+                if (dept == null) dept = "Unknown";
+                deptSpends.put(dept, deptSpends.getOrDefault(dept, BigDecimal.ZERO).add(c.getUsdEquivalent()));
+            }
+        }
+        List<Map<String, Object>> spendByDepartment = deptSpends.entrySet().stream().map(entry -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("name", entry.getKey());
+            map.put("amount", entry.getValue());
+            return map;
+        }).collect(Collectors.toList());
+
+        // 5. Spend by Category
+        Map<String, BigDecimal> catSpends = new HashMap<>();
+        for (ExpenseClaim c : allClaims) {
+            if (c.getStatus() == ExpenseStatus.APPROVED ||
+                c.getStatus() == ExpenseStatus.PAID ||
+                c.getStatus() == ExpenseStatus.PARTIALLY_PAID) {
+                List<ExpenseLine> lines = expenseLineRepository.findByExpenseClaim_Id(c.getId());
+                for (ExpenseLine l : lines) {
+                    String cat = l.getCategory() != null ? l.getCategory() : "Misc";
+                    BigDecimal lineAmt = l.getUsdEquivalent() != null ? l.getUsdEquivalent() : l.getAmount();
+                    catSpends.put(cat, catSpends.getOrDefault(cat, BigDecimal.ZERO).add(lineAmt));
+                }
+            }
+        }
+        List<Map<String, Object>> spendByCategory = catSpends.entrySet().stream().map(entry -> {
+            Map<String, Object> map = new HashMap<>();
+            String displayName = entry.getKey();
+            if (displayName.length() > 0) {
+                displayName = displayName.substring(0, 1).toUpperCase() + displayName.substring(1).toLowerCase();
+            }
+            map.put("name", displayName);
+            map.put("value", entry.getValue());
+            return map;
+        }).collect(Collectors.toList());
+
+        // 6. Monthly Trend
+        Map<String, BigDecimal> monthSpends = new HashMap<>();
+        String[] monthNames = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+        for (ExpenseClaim c : allClaims) {
+            if (c.getStatus() == ExpenseStatus.APPROVED ||
+                c.getStatus() == ExpenseStatus.PAID ||
+                c.getStatus() == ExpenseStatus.PARTIALLY_PAID) {
+                LocalDate date = c.getSubmittedDate();
+                if (date == null && c.getTripRequest() != null) {
+                    date = c.getTripRequest().getDepartureDate();
+                }
+                if (date != null) {
+                    String monthName = monthNames[date.getMonthValue() - 1];
+                    monthSpends.put(monthName, monthSpends.getOrDefault(monthName, BigDecimal.ZERO).add(c.getUsdEquivalent()));
+                }
+            }
+        }
+        
+        List<Map<String, Object>> monthlyTrend = new ArrayList<>();
+        for (String m : monthNames) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("month", m);
+            map.put("amount", monthSpends.getOrDefault(m, BigDecimal.ZERO));
+            monthlyTrend.add(map);
+        }
+
+        return new DashboardStatsResponse(
+            budgetUtilisationRate,
+            advanceSettlementRate,
+            policyExceptionRate,
+            spendByDepartment,
+            spendByCategory,
+            monthlyTrend
+        );
     }
 }

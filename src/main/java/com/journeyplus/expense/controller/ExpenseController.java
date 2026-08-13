@@ -98,8 +98,65 @@ public class ExpenseController {
         return ResponseEntity.ok(expenseService.submitExpenseClaim(claimId));
     }
 
+    @PostMapping("/{claimId}/submit-justification")
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    public ResponseEntity<ExpenseClaim> submitJustification(
+            @PathVariable Long claimId,
+            @RequestParam String reason) {
+        return ResponseEntity.ok(expenseService.submitFlaggedJustification(claimId, reason));
+    }
+
+    // ── Per-line justification (employee) ───────────────────────────────────
+    @PostMapping("/{claimId}/lines/{lineId}/justify")
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @Operation(summary = "Submit per-line justification", description = "Employee submits a justification reason for a single FLAGGED expense line. Moves the line to UNDER_REVIEW.")
+    public ResponseEntity<ExpenseLine> submitLineJustification(
+            @PathVariable Long claimId,
+            @PathVariable Long lineId,
+            @RequestParam String reason) {
+        return ResponseEntity.ok(expenseService.submitLineJustification(claimId, lineId, reason));
+    }
+
+    // ── Per-line compliance review (compliance officer) ────────────────────
+    @PostMapping("/{claimId}/lines/{lineId}/compliance-approve")
+    @PreAuthorize("hasRole('COMPLIANCE')")
+    @Operation(summary = "Compliance approves a line", description = "Compliance clears a single UNDER_REVIEW line. Moves it to INCLUDED.")
+    public ResponseEntity<ExpenseLine> complianceApproveLine(
+            @PathVariable Long claimId,
+            @PathVariable Long lineId,
+            @RequestParam(required = false) String notes) {
+        return ResponseEntity.ok(expenseService.complianceReviewLine(claimId, lineId, true, notes));
+    }
+
+    @PostMapping("/{claimId}/lines/{lineId}/compliance-reject")
+    @PreAuthorize("hasRole('COMPLIANCE')")
+    @Operation(summary = "Compliance rejects a line", description = "Compliance rejects a single UNDER_REVIEW line. Moves it back to FLAGGED so the employee can re-justify.")
+    public ResponseEntity<ExpenseLine> complianceRejectLine(
+            @PathVariable Long claimId,
+            @PathVariable Long lineId,
+            @RequestParam(required = false) String notes) {
+        return ResponseEntity.ok(expenseService.complianceReviewLine(claimId, lineId, false, notes));
+    }
+
+
+    @PostMapping("/{claimId}/compliance-approve")
+    @PreAuthorize("hasAnyRole('COMPLIANCE', 'ADMIN')")
+    public ResponseEntity<ExpenseClaim> complianceApprove(
+            @PathVariable Long claimId,
+            @RequestParam(required = false) String comments) {
+        return ResponseEntity.ok(expenseService.complianceReviewClaim(claimId, true, comments));
+    }
+
+    @PostMapping("/{claimId}/compliance-reject")
+    @PreAuthorize("hasAnyRole('COMPLIANCE', 'ADMIN')")
+    public ResponseEntity<ExpenseClaim> complianceReject(
+            @PathVariable Long claimId,
+            @RequestParam(required = false) String comments) {
+        return ResponseEntity.ok(expenseService.complianceReviewClaim(claimId, false, comments));
+    }
+
     @PostMapping("/{claimId}/approve")
-    @PreAuthorize("hasRole('APPROVING_MANAGER')")
+    @PreAuthorize("hasAnyRole('APPROVING_MANAGER', 'COMPLIANCE', 'ADMIN')")
     public ResponseEntity<ExpenseClaim> approveExpenseClaim(
             @PathVariable Long claimId,
             @RequestParam(required = false) String comments,
@@ -108,7 +165,7 @@ public class ExpenseController {
     }
 
     @PostMapping("/{claimId}/reject")
-    @PreAuthorize("hasRole('APPROVING_MANAGER')")
+    @PreAuthorize("hasAnyRole('APPROVING_MANAGER', 'COMPLIANCE', 'ADMIN')")
     public ResponseEntity<ExpenseClaim> rejectExpenseClaim(
             @PathVariable Long claimId,
             @RequestParam(required = false) String comments,
@@ -125,10 +182,29 @@ public class ExpenseController {
         return ResponseEntity.ok(expenseService.payReimbursement(claimId, reimbursement));
     }
 
+    @GetMapping("/lines/under-review")
+    @PreAuthorize("hasRole('COMPLIANCE')")
+    @Operation(summary = "Get all UNDER_REVIEW expense lines", description = "Returns all expense lines awaiting compliance justification review.")
+    public ResponseEntity<List<ExpenseLine>> getUnderReviewLines() {
+        return ResponseEntity.ok(expenseService.getLinesUnderReview());
+    }
+
     @GetMapping("/my-claims")
     @PreAuthorize("hasRole('EMPLOYEE')")
     public ResponseEntity<List<ExpenseClaim>> getMyClaims(@AuthenticationPrincipal User employee) {
         return ResponseEntity.ok(expenseService.getClaimsByEmployee(employee.getId()));
+    }
+
+    @GetMapping("/pending-approvals")
+    @PreAuthorize("hasRole('APPROVING_MANAGER')")
+    public ResponseEntity<List<ExpenseClaim>> getPendingApprovals(@AuthenticationPrincipal User manager) {
+        return ResponseEntity.ok(expenseService.getClaimsByApprovingManager(manager.getId()));
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('FINANCE', 'COMPLIANCE', 'ADMIN')")
+    public ResponseEntity<List<ExpenseClaim>> getAllClaims() {
+        return ResponseEntity.ok(expenseService.getAllClaims());
     }
 
     @GetMapping("/{claimId}")

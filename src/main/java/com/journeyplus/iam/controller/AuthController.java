@@ -29,7 +29,7 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<Object> register(@Valid @RequestBody RegisterRequest request) {
         User user = authService.register(request);
-        // For any role other than EMPLOYEE, always return 'waiting for admin approval'
+        // For any role always return 'waiting for admin approval'
         if (request.getRole() != null && request.getRole() != com.journeyplus.iam.entity.Role.EMPLOYEE) {
             return ResponseEntity.status(202).body(
                     java.util.Map.of(

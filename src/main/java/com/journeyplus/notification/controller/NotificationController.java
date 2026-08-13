@@ -1,11 +1,10 @@
 package com.journeyplus.notification.controller;
 
+import lombok.extern.slf4j.Slf4j;
 import com.journeyplus.iam.entity.User;
 import com.journeyplus.iam.repository.UserRepository;
 import com.journeyplus.notification.entity.Notification;
 import com.journeyplus.notification.repository.NotificationRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,9 +18,8 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/notifications")
 @PreAuthorize("isAuthenticated()")
+@Slf4j
 public class NotificationController {
-
-    private static final Logger log = LoggerFactory.getLogger(NotificationController.class);
 
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;

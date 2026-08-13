@@ -18,8 +18,17 @@ public class TripResponse {
     private SimpleUserDTO approver;
     private LocalDateTime createdDate;
     private LocalDateTime updatedDate;
+    private java.util.List<ItineraryLegResponse> itineraryLegs;
+    private java.util.List<VisaRequirementResponse> visas;
+    private Long passportDocumentId;
 
     // Getters and Setters
+    public java.util.List<ItineraryLegResponse> getItineraryLegs() { return itineraryLegs; }
+    public void setItineraryLegs(java.util.List<ItineraryLegResponse> itineraryLegs) { this.itineraryLegs = itineraryLegs; }
+
+    public java.util.List<VisaRequirementResponse> getVisas() { return visas; }
+    public void setVisas(java.util.List<VisaRequirementResponse> visas) { this.visas = visas; }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -80,4 +89,7 @@ public class TripResponse {
     public LocalDateTime getUpdatedAt() { return updatedDate; }
     @Deprecated
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedDate = updatedAt; }
+
+    public Long getPassportDocumentId() { return passportDocumentId; }
+    public void setPassportDocumentId(Long passportDocumentId) { this.passportDocumentId = passportDocumentId; }
 }

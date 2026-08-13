@@ -62,6 +62,9 @@ public class ExpenseServiceTest {
     @Mock
     private AdvanceSettlementRepository advanceSettlementRepository;
 
+    @Mock
+    private com.journeyplus.policy.repository.TravelPolicyRepository travelPolicyRepository;
+
     @InjectMocks
     private ExpenseService expenseService;
 
@@ -104,7 +107,7 @@ public class ExpenseServiceTest {
 
         when(expenseClaimRepository.findById(claimId)).thenReturn(Optional.of(claim));
         when(expenseLineRepository.findByExpenseClaim_Id(claimId)).thenReturn(Arrays.asList(line));
-        
+
         // Mock save of the line first
         when(expenseLineRepository.save(any(ExpenseLine.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -179,18 +182,26 @@ public class ExpenseServiceTest {
         claim.setEmployee(employee);
         claim.setTripRequest(trip);
 
+        ExpenseLine line = new ExpenseLine();
+        line.setId(101L);
+        line.setAmount(new BigDecimal("100.00"));
+        line.setUsdEquivalent(new BigDecimal("100.00"));
+        line.setOriginalCurrency("USD");
+        line.setStatus(com.journeyplus.expense.entity.ExpenseLineStatus.INCLUDED);
+
         when(expenseClaimRepository.findById(claimId)).thenReturn(Optional.of(claim));
+        when(expenseLineRepository.findByExpenseClaim_Id(claimId)).thenReturn(List.of(line));
         when(expenseClaimRepository.save(any(ExpenseClaim.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         ExpenseClaim submitted = expenseService.submitExpenseClaim(claimId);
 
         assertNotNull(submitted);
-        assertEquals(ExpenseStatus.SUBMITTED, submitted.getStatus());
+        assertEquals(ExpenseStatus.INCLUDED, submitted.getStatus());
         assertNotNull(submitted.getSubmittedDate());
 
         ArgumentCaptor<StatusChangeEvent> eventCaptor = ArgumentCaptor.forClass(StatusChangeEvent.class);
         verify(eventPublisher, times(1)).publishEvent(eventCaptor.capture());
-        
+
         StatusChangeEvent event = eventCaptor.getValue();
         assertEquals(20L, event.getUserId());
         assertEquals("Expense Claim Submitted", event.getTitle());
@@ -221,7 +232,7 @@ public class ExpenseServiceTest {
 
         ExpenseClaim claim = new ExpenseClaim();
         claim.setId(claimId);
-        claim.setStatus(ExpenseStatus.SUBMITTED);
+        claim.setStatus(ExpenseStatus.INCLUDED);
         claim.setClaimTitle("Conference");
         claim.setEmployee(employee);
 
@@ -230,7 +241,8 @@ public class ExpenseServiceTest {
         when(expenseClaimRepository.findById(claimId)).thenReturn(Optional.of(claim));
         when(expenseClaimRepository.save(any(ExpenseClaim.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        ExpenseClaim result = expenseService.approveOrRejectExpenseClaim(claimId, ExpenseStatus.APPROVED, "Approved!", manager);
+        ExpenseClaim result = expenseService.approveOrRejectExpenseClaim(claimId, ExpenseStatus.APPROVED, "Approved!",
+                manager);
 
         assertNotNull(result);
         assertEquals(ExpenseStatus.APPROVED, result.getStatus());
@@ -238,7 +250,7 @@ public class ExpenseServiceTest {
 
         ArgumentCaptor<StatusChangeEvent> eventCaptor = ArgumentCaptor.forClass(StatusChangeEvent.class);
         verify(eventPublisher, times(1)).publishEvent(eventCaptor.capture());
-        
+
         StatusChangeEvent event = eventCaptor.getValue();
         assertEquals(10L, event.getUserId());
         assertEquals("Expense Claim APPROVED", event.getTitle());
@@ -257,7 +269,7 @@ public class ExpenseServiceTest {
             expenseService.approveOrRejectExpenseClaim(claimId, ExpenseStatus.APPROVED, "Approved!", new User());
         });
 
-        assertEquals("Only SUBMITTED claims can be approved or rejected", exception.getMessage());
+        assertEquals("Only INCLUDED claims can be approved or rejected by Manager", exception.getMessage());
     }
 
     @Test
@@ -265,7 +277,7 @@ public class ExpenseServiceTest {
         Long claimId = 1L;
         ExpenseClaim claim = new ExpenseClaim();
         claim.setId(claimId);
-        claim.setStatus(ExpenseStatus.SUBMITTED);
+        claim.setStatus(ExpenseStatus.INCLUDED);
 
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
             expenseService.approveOrRejectExpenseClaim(claimId, ExpenseStatus.DRAFT, "Draft?!", new User());
@@ -292,6 +304,7 @@ public class ExpenseServiceTest {
         Reimbursement reimbursement = new Reimbursement();
         reimbursement.setPaymentMethod("BANK_TRANSFER");
         reimbursement.setTransactionReference("REF12345");
+        reimbursement.setStatus("PROCESSED");
 
         when(expenseClaimRepository.findById(claimId)).thenReturn(Optional.of(claim));
         when(expenseClaimRepository.save(any(ExpenseClaim.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -410,6 +423,7 @@ public class ExpenseServiceTest {
         Reimbursement reimbursement = new Reimbursement();
         reimbursement.setPaymentMethod("BANK_TRANSFER");
         reimbursement.setTransactionReference("REF12345");
+        reimbursement.setStatus("PROCESSED");
 
         ExpenseClaim paidClaim = expenseService.payReimbursement(claimId, reimbursement);
 

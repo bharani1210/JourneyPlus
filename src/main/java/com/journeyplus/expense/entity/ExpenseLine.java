@@ -41,7 +41,7 @@ public class ExpenseLine {
  
     @Column(nullable = false, length = 50)
     private String category; // ACCOMMODATION, TRANSPORT, MEALS, MISC
- 
+
     @Convert(converter = EncryptedBigDecimalConverter.class)
     @Column(nullable = false, length = 255)
     private BigDecimal amount;
@@ -58,16 +58,30 @@ public class ExpenseLine {
  
     @Column(name = "policy_compliance_status", nullable = false, length = 50)
     private String policyComplianceStatus = "COMPLIANT"; // COMPLIANT, NON_COMPLIANT
- 
+
     @Column(name = "compliance_remarks", columnDefinition = "TEXT")
     private String complianceRemarks;
  
     @Column(name = "policy_compliant", nullable = false)
     private boolean policyCompliant = true;
+
+    /** Employee's justification text for a flagged line - stored when they submit justification */
+    @Column(name = "justified_reason", columnDefinition = "TEXT")
+    private String justifiedReason;
+
+    /** Compliance officer's comments when reviewing a flagged line */
+    @Column(name = "compliance_review_notes", columnDefinition = "TEXT")
+    private String complianceReviewNotes;
  
     @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
     @Column(nullable = false, length = 50)
     private ExpenseLineStatus status = ExpenseLineStatus.INCLUDED;
+
+    /** Expose the claim ID for frontend references without serializing the whole claim */
+    @JsonProperty("expenseClaimId")
+    public Long getExpenseClaimId() {
+        return expenseClaim != null ? expenseClaim.getId() : null;
+    }
  
     public ExpenseLine() {}
  
@@ -84,3 +98,4 @@ public class ExpenseLine {
         this.status = ExpenseLineStatus.INCLUDED;
     }
 }
+

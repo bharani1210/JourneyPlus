@@ -6,5 +6,9 @@ public enum ExpenseStatus {
     APPROVED,
     REJECTED,
     PAID,
-    PARTIALLY_PAID
+    PARTIALLY_PAID,
+    INCLUDED,
+    FLAGGED,
+    UNDER_REVIEW,
+    FAILED
 }

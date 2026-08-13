@@ -1,7 +1,6 @@
 package com.journeyplus.iam.service;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import com.journeyplus.config.AuditAction;
 import com.journeyplus.iam.dto.UserCreateRequest;
 import com.journeyplus.iam.dto.UserResponse;
@@ -20,9 +19,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@Slf4j
 public class UserService {
-
-    private static final Logger log = LoggerFactory.getLogger(UserService.class);
 
     private final UserRepository userRepository;
     private final GradeRepository gradeRepository;

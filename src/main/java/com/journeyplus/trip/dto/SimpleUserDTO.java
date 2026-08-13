@@ -5,6 +5,7 @@ public class SimpleUserDTO {
     private String username;
     private String email;
     private String role;
+    private String gradeId;
 
     public Long getId() {
         return id;
@@ -36,5 +37,13 @@ public class SimpleUserDTO {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public String getGradeId() {
+        return gradeId;
+    }
+
+    public void setGradeId(String gradeId) {
+        this.gradeId = gradeId;
     }
 }

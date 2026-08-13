@@ -4,8 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,9 +24,8 @@ import com.journeyplus.trip.entity.TripStatus;
 import com.journeyplus.trip.service.TripService;
 
 @Service
+@Slf4j
 public class AdvanceService {
-
-    private static final Logger log = LoggerFactory.getLogger(AdvanceService.class);
 
     private final AdvanceRequestRepository advanceRequestRepository;
     private final AdvanceSettlementRepository advanceSettlementRepository;
@@ -172,12 +170,52 @@ public class AdvanceService {
     }
 
     @Transactional
+    @AuditAction(module = "ADVANCE", action = "REJECT_ADVANCE")
+    public AdvanceRequest rejectAdvanceRequest(Long id, String comments, User approver) {
+        if (comments == null || comments.isBlank()) {
+            throw new IllegalArgumentException("Rejection comments are mandatory");
+        }
+
+        AdvanceRequest request = advanceRequestRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Advance request not found"));
+
+        if (request.getStatus() != AdvanceStatus.REQUESTED) {
+            throw new IllegalStateException("Only REQUESTED advance requests can be rejected");
+        }
+
+        TripRequest trip = request.getTripRequest();
+        boolean isAssignedApprover = trip.getApprover() != null && trip.getApprover().getId().equals(approver.getId());
+        boolean isDelegateApprover = trip.getApprover() != null && trip.getApprover().getDelegateApprover() != null
+                && trip.getApprover().getDelegateApprover().getId().equals(approver.getId())
+                && trip.getApprover().isDelegationActive();
+
+        if (!isAssignedApprover && !isDelegateApprover) {
+            throw new org.springframework.security.access.AccessDeniedException("Only the assigned approving manager or their active delegate can reject this advance");
+        }
+
+        request.setStatus(AdvanceStatus.REJECTED);
+        request.setApprovedBy(approver);
+        request.setComments(comments);
+        AdvanceRequest saved = advanceRequestRepository.save(request);
+
+        notifyEmployeeAndFinance(
+            request.getEmployee().getId(),
+            "Advance Request Rejected",
+            "Your cash advance request for " + request.getRequestedAmount() + " " + request.getCurrency() +
+            " has been rejected by " + approver.getUsername() + ". Reason: " + comments,
+            approver != null ? approver.getId() : null,
+            approver != null ? approver.getUsername() : null
+        );
+
+        return saved;
+    }
+
+    @Transactional
     @AuditAction(module = "ADVANCE", action = "DISBURSE_ADVANCE")
     public AdvanceRequest disburseAdvanceRequest(Long id) {
         AdvanceRequest request = advanceRequestRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Advance request not found"));
 
-        // Validate Transition APPROVED -> DISBURSED
         if (request.getStatus() != AdvanceStatus.APPROVED) {
             throw new IllegalStateException("Only APPROVED advance requests can be disbursed");
         }
@@ -194,6 +232,25 @@ public class AdvanceService {
             null,
             null
         );
+
+        try {
+            List<User> travelDesks = userRepository.findAll().stream()
+                .filter(u -> u.getRole() == com.journeyplus.iam.entity.Role.TRAVEL_DESK)
+                .toList();
+            for (User td : travelDesks) {
+                eventPublisher.publishEvent(new StatusChangeEvent(
+                    td.getId(),
+                    "Advance Disbursed - Manage Itinerary",
+                    "Cash advance has been disbursed for Trip #" + request.getTripRequest().getId() + 
+                    " (Employee: " + request.getEmployee().getUsername() + "). Please create itinerary legs.",
+                    null,
+                    "Finance/System",
+                    com.journeyplus.notification.entity.NotificationCategory.TripRequest
+                ));
+            }
+        } catch (Exception e) {
+            log.warn("Failed to notify Travel Desk users on advance disbursement: {}", e.getMessage());
+        }
 
         return saved;
     }

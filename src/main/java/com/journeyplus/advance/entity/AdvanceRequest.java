@@ -80,6 +80,9 @@ public class AdvanceRequest {
     @Column(name = "disbursement_date")
     private LocalDate disbursementDate;
 
+    @Column(name = "comments", columnDefinition = "TEXT")
+    private String comments;
+
     @PrePersist
     protected void onCreate() {
         createdDate = LocalDateTime.now();

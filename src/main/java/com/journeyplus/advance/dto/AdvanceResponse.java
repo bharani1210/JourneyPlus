@@ -17,6 +17,7 @@ public class AdvanceResponse {
     private LocalDateTime createdDate;
     private LocalDateTime updatedDate;
     private LocalDate disbursementDate;
+    private String comments;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -42,6 +43,8 @@ public class AdvanceResponse {
     public void setUpdatedDate(LocalDateTime updatedDate) { this.updatedDate = updatedDate; }
     public LocalDate getDisbursementDate() { return disbursementDate; }
     public void setDisbursementDate(LocalDate disbursementDate) { this.disbursementDate = disbursementDate; }
+    public String getComments() { return comments; }
+    public void setComments(String comments) { this.comments = comments; }
 
 
 }
